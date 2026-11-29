@@ -19,6 +19,7 @@ import oauthRoutes from './routes/oauth.routes';
 import { oauthRouter } from './mcp/oauth/oauth-router';
 
 import { authMiddleware } from './middlewares/auth.middleware';
+import { REFRESHED_TOKEN_HEADER } from './middlewares/session-token';
 
 import curriculumRoutes from './routes/curriculum.routes';
 
@@ -26,7 +27,7 @@ const app = express();
 // Detrás del Nginx del host (y, en las rutas OAuth, del del frontend): la IP real llega en
 // X-Forwarded-For desde direcciones privadas. La usan los límites de peticiones del SDK de OAuth.
 app.set('trust proxy', 'loopback, linklocal, uniquelocal');
-app.use(cors());
+app.use(cors({ exposedHeaders: [REFRESHED_TOKEN_HEADER] }));
 app.use(express.json({ limit: '10mb' }));
 // OAuth 2.1 del servidor MCP (conectores de claude.ai): metadatos y endpoints en la raíz del dominio
 app.use(oauthRouter());

@@ -14,6 +14,7 @@ describe('AuthFormComponent', () => {
     authFacadeMock = {
       login: vi.fn(),
       register: vi.fn(),
+      consumeSessionExpired: vi.fn(() => false),
     };
 
     await TestBed.configureTestingModule({
@@ -176,5 +177,13 @@ describe('AuthFormComponent', () => {
     authFacadeMock.register.mockReturnValue(throwError(() => ({})));
     component.register();
     expect(component.authError()).toBe('Error al registrarse');
+  });
+
+  it('avisa de que la sesión ha caducado al volver al login', () => {
+    authFacadeMock.consumeSessionExpired.mockReturnValue(true);
+    const expiredFixture = TestBed.createComponent(AuthFormComponent);
+    expiredFixture.detectChanges();
+    expect(expiredFixture.componentInstance.authError()).toContain('sesión ha caducado');
+    expect(expiredFixture.nativeElement.textContent).toContain('sesión ha caducado');
   });
 });

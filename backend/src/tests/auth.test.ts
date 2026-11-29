@@ -97,7 +97,7 @@ describe('Auth Endpoints', () => {
 
     // Token inválido
     const resInvalid = await request(app).get('/api/projects').set('Authorization', 'Bearer invalidtoken123');
-    expect(resInvalid.status).toBe(400);
+    expect(resInvalid.status).toBe(401);
 
     // No permisos IA (requiere token de un usuario validado pero sin canUseAi)
     const mongoose = (await import('mongoose')).default;

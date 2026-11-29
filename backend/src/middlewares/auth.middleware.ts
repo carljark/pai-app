@@ -1,31 +1,59 @@
 import jwt from 'jsonwebtoken';
+import type { JwtPayload } from 'jsonwebtoken';
 import type { Request, Response, NextFunction } from 'express';
+import { JWT_SECRET, REFRESHED_TOKEN_HEADER, needsRefresh, refreshSessionToken } from './session-token';
 
-export const JWT_SECRET = process.env.JWT_SECRET || 'pai_super_secret_key_2026';
+export { JWT_SECRET } from './session-token';
 
 export interface AuthRequest extends Request {
   user?: any;
 }
 
-export const authMiddleware = (req: AuthRequest, res: Response, next: NextFunction): void => {
+const verifyToken = (token: string): JwtPayload | null => {
+  try {
+    const verified = jwt.verify(token, JWT_SECRET);
+    return typeof verified === 'string' ? null : verified;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Sesión deslizante: si el token tiene más de un día, se emite otro con los datos actuales del
+ * usuario y se devuelve en la cabecera. Devuelve `false` si el usuario ya no existe.
+ */
+const slideSession = async (req: AuthRequest, res: Response, payload: JwtPayload): Promise<boolean> => {
+  if (!needsRefresh(payload)) return true;
+  const refreshed = await refreshSessionToken(payload._id).catch(() => undefined);
+  if (refreshed === undefined) return true; // Fallo de Mongo: se sigue con el token actual
+  if (refreshed === null) return false;
+  req.user = jwt.decode(refreshed);
+  res.setHeader(REFRESHED_TOKEN_HEADER, refreshed);
+  return true;
+};
+
+export const authMiddleware = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   if (req.path.startsWith('/auth')) {
     return next();
   }
-  
+
   const token = req.headers.authorization?.split(' ')[1] || req.query.token as string;
   if (!token) {
     res.status(401).json({ error: 'Acceso denegado. Token no proporcionado.' });
     return;
   }
 
-  try {
-    const verified = jwt.verify(token, JWT_SECRET);
-    req.user = verified;
-    next();
-  } catch (error) {
-    res.status(400).json({ error: 'Token inválido' });
+  const payload = verifyToken(token);
+  if (!payload) {
+    res.status(401).json({ error: 'Sesión caducada o token inválido' });
     return;
   }
+  req.user = payload;
+  if (!(await slideSession(req, res, payload))) {
+    res.status(401).json({ error: 'El usuario de la sesión ya no existe' });
+    return;
+  }
+  next();
 };
 
 export const requireAdmin = (req: AuthRequest, res: Response, next: NextFunction): void => {

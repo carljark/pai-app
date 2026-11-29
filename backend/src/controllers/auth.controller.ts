@@ -1,8 +1,7 @@
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { User } from '../models/User';
-import { JWT_SECRET } from '../middlewares/auth.middleware';
+import { signSessionToken } from '../middlewares/session-token';
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -32,7 +31,7 @@ export const login = async (req: Request, res: Response) => {
     if (!validPassword) {
       return res.status(400).json({ error: 'Credenciales inválidas' });
     }
-    const token = jwt.sign({ _id: user._id, role: user.role, name: user.name, email: user.email, canUseAi: user.canUseAi }, JWT_SECRET, { expiresIn: '7d' });
+    const token = signSessionToken(user);
     return res.json({ 
       token, 
       user: { 

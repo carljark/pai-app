@@ -17,6 +17,12 @@ export class AuthFormComponent {
   authError = signal('');
   successMessage = signal('');
 
+  constructor() {
+    if (this.authFacade.consumeSessionExpired()) {
+      this.authError.set('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+    }
+  }
+
   login() {
     this.authError.set('');
     this.authFacade

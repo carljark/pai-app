@@ -2,6 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AuthFacade } from './auth.facade';
 
+const fakeJwt = (payload: object) => `h.${btoa(JSON.stringify(payload))}.f`;
+const expiredJwt = () => fakeJwt({ exp: Math.floor(Date.now() / 1000) - 60 });
+const validJwt = () => fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
+const newFacade = () => TestBed.runInInjectionContext(() => new AuthFacade());
+
 describe('AuthFacade', () => {
   let facade: AuthFacade;
   let httpMock: HttpTestingController;
@@ -96,5 +101,58 @@ describe('AuthFacade', () => {
     expect(facade.isAuthenticated()).toBe(false);
     localStorage.setItem('pai_token', 't');
     expect(facade.isAuthenticated()).toBe(true);
+  });
+
+  it('isAuthenticated rechaza un token caducado', () => {
+    localStorage.setItem('pai_token', expiredJwt());
+    expect(facade.isAuthenticated()).toBe(false);
+    localStorage.setItem('pai_token', validJwt());
+    expect(facade.isAuthenticated()).toBe(true);
+  });
+
+  it('al arrancar con un token caducado borra la sesión y avisa una sola vez', () => {
+    localStorage.setItem('pai_token', expiredJwt());
+    localStorage.setItem('pai_user', JSON.stringify({ _id: '1', name: 'Ana' }));
+    const f = newFacade();
+    expect(f.currentUser()).toBeNull();
+    expect(localStorage.getItem('pai_token')).toBeNull();
+    expect(localStorage.getItem('pai_user')).toBeNull();
+    expect(f.consumeSessionExpired()).toBe(true);
+    expect(f.consumeSessionExpired()).toBe(false);
+  });
+
+  it('al arrancar con un token vigente conserva la sesión', () => {
+    localStorage.setItem('pai_token', validJwt());
+    localStorage.setItem('pai_user', JSON.stringify({ _id: '1', name: 'Ana' }));
+    const f = newFacade();
+    expect(f.currentUser()?.name).toBe('Ana');
+    expect(f.consumeSessionExpired()).toBe(false);
+  });
+
+  it('storeRefreshedToken solo sustituye el token si sigue habiendo sesión', () => {
+    facade.storeRefreshedToken('nuevo');
+    expect(localStorage.getItem('pai_token')).toBeNull();
+    localStorage.setItem('pai_token', 'viejo');
+    facade.storeRefreshedToken('nuevo');
+    expect(localStorage.getItem('pai_token')).toBe('nuevo');
+  });
+
+  it('expireSession cierra la sesión y deja el aviso; sin sesión no hace nada', () => {
+    facade.expireSession();
+    expect(facade.consumeSessionExpired()).toBe(false);
+    localStorage.setItem('pai_token', 't');
+    facade.currentUser.set({ _id: '1' } as any);
+    facade.expireSession();
+    expect(facade.currentUser()).toBeNull();
+    expect(localStorage.getItem('pai_token')).toBeNull();
+    expect(facade.consumeSessionExpired()).toBe(true);
+  });
+
+  it('un login correcto descarta el aviso de sesión caducada', () => {
+    localStorage.setItem('pai_token', 't');
+    facade.expireSession();
+    facade.login({ email: 'a', password: 'b' }).subscribe();
+    httpMock.expectOne('/api/auth/login').flush({ token: 'x', user: { _id: '1' } });
+    expect(facade.consumeSessionExpired()).toBe(false);
   });
 });

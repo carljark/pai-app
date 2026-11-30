@@ -2,7 +2,7 @@ import { LayoutService } from '../../../../services/layout.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { loadNivelesMock } from '../../../../testing/niveles.mock';
 import { ExportSelectionComponent } from './export-selection.component';
 import { ExportableProject } from '../../services/projects-transfer.service';
@@ -43,6 +43,9 @@ describe('ExportSelectionComponent', () => {
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
   };
+
+  // LayoutService guarda el idioma en localStorage: no debe pasar a otros archivos de tests
+  afterEach(() => localStorage.removeItem('pai_lang'));
 
   beforeEach(async () => {
     localStorage.removeItem('pai_lang');

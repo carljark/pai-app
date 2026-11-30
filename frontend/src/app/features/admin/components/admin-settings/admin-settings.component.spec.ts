@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { AdminSettingsComponent } from './admin-settings.component';
 import { AdminFacade } from '../../services/admin.facade';
 import { LayoutService } from '../../../../services/layout.service';
@@ -11,6 +11,9 @@ describe('AdminSettingsComponent', () => {
   let component: AdminSettingsComponent;
   let facade: any;
   const el = () => fixture.nativeElement as HTMLElement;
+
+  // LayoutService guarda el idioma en localStorage: no debe pasar a otros archivos de tests
+  afterEach(() => localStorage.removeItem('pai_lang'));
 
   beforeEach(async () => {
     localStorage.removeItem('pai_lang');

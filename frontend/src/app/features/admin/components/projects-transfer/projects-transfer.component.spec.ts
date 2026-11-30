@@ -54,6 +54,9 @@ describe('ProjectsTransferComponent', () => {
   const button = (selector: string) =>
     fixture.nativeElement.querySelector(selector) as HTMLButtonElement;
 
+  // LayoutService guarda el idioma en localStorage: no debe pasar a otros archivos de tests
+  afterEach(() => localStorage.removeItem('pai_lang'));
+
   beforeEach(async () => {
     localStorage.removeItem('pai_lang');
     transfer = {

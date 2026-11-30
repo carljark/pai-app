@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { AdminAnalyticsComponent } from './admin-analytics.component';
 import { AdminFacade } from '../../services/admin.facade';
 import { LayoutService } from '../../../../services/layout.service';
@@ -33,6 +33,9 @@ describe('AdminAnalyticsComponent', () => {
   let fixture: ComponentFixture<AdminAnalyticsComponent>;
   let facade: any;
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+  // LayoutService guarda el idioma en localStorage: no debe pasar a otros archivos de tests
+  afterEach(() => localStorage.removeItem('pai_lang'));
 
   beforeEach(async () => {
     localStorage.removeItem('pai_lang');

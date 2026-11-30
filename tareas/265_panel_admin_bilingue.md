@@ -45,7 +45,7 @@ El panel de administración era la única parte de la interfaz con todos los tex
 - **Paleta corporativa:** los colores fijos (#e74c3c, #3498db…) se sustituyen por las variables de la paleta pastel. El aspecto cambia algo, pero es coherente con el resto de la aplicación (AGENTS.md §5).
 - Se elimina `saveSuccess` de la configuración del centro: se activaba al guardar, pero ninguna plantilla lo mostraba.
 - Los nombres de acción del registro (`GENERATE_PROJECT`…), los modelos y los mensajes de error que envía el backend se muestran tal cual: son datos técnicos, no textos de la interfaz.
-- Los specs que cambian a catalán borran `pai_lang` en `beforeEach`, porque `LayoutService` guarda el idioma en `localStorage` y afectaría a los tests siguientes.
+- Los specs que cambian a catalán borran `pai_lang` en `beforeEach` y en `afterEach`, porque `LayoutService` guarda el idioma en `localStorage`. En la primera ejecución del CI, que reparte los archivos de test entre menos workers que en local, el catalán pasó a otros archivos y rompió 5 tests ajenos al panel; el `afterEach` lo evita.
 
 ## Verificación
 

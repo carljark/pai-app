@@ -2,7 +2,7 @@ import { LayoutService } from '../../../../services/layout.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { AdminSolicitudesComponent } from './admin-solicitudes.component';
 import { SolicitudesService } from '../../../solicitudes/services/solicitudes.service';
 
@@ -38,6 +38,9 @@ describe('AdminSolicitudesComponent', () => {
     campo.dispatchEvent(new Event(evento));
     fixture.detectChanges();
   };
+
+  // LayoutService guarda el idioma en localStorage: no debe pasar a otros archivos de tests
+  afterEach(() => localStorage.removeItem('pai_lang'));
 
   beforeEach(async () => {
     localStorage.removeItem('pai_lang');

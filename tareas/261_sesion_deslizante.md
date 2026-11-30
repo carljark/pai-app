@@ -67,3 +67,21 @@ Resultado: la sesión solo caduca tras **7 días sin ninguna petición autentica
 - `cd frontend && npm test`: 139 archivos, 1249 tests en verde y 1 omitido. «All coverage thresholds met» y `check-zoneless` superado.
   - Una primera ejecución en paralelo con la suite del backend dio timeouts intermitentes en specs ajenos. Lanzada sola, pasa entera.
 - Revisión manual en el navegador: no realizada. El flujo queda cubierto por los tests unitarios y de integración.
+
+## Corrección: la pantalla no reflejaba los permisos renovados
+
+**Problema.** El token renovado ya llevaba el rol y el permiso de IA actuales, y el backend los aplicaba. En cambio, el frontend solo sustituía `pai_token`. `currentUser`, de donde la interfaz decide qué mostrar (menú de administración, botones de IA, etc.), seguía saliendo de `pai_user`, que solo se escribía al iniciar sesión. La pantalla mostraba los permisos antiguos hasta volver a entrar.
+
+**Solución.**
+
+- `session-token.ts` añade:
+  - `readTokenPayload`: decodifica en UTF-8, para nombres con tildes o «ç»;
+  - `tokenUser`: obtiene el `User` del token con el mismo criterio que el login (`canUseAi !== false`).
+- `AuthFacade.storeRefreshedToken()` sustituye `currentUser` y `pai_user` cuando el usuario del token difiere del actual en `_id`, nombre, correo, rol o permiso de IA.
+  - Si no cambia nada, no se toca el signal. Así se evitan recargas innecesarias, porque `ProjectsFacade` recarga historial, directorio y catálogo de modelos cada vez que cambia `currentUser`.
+
+**Alcance.** El cambio se ve en cuanto llega un token renovado, es decir, en la primera petición tras cumplir el token un día de antigüedad (`SESSION_REFRESH_AFTER_SECONDS`). Hasta entonces, tanto la pantalla como el backend usan los permisos del token anterior.
+
+**Archivos:** `frontend/src/app/features/auth/services/session-token.ts`, `auth.facade.ts` y sus specs.
+
+**Verificación:** lint y typecheck sin errores. `cd frontend && npm test`: 139 archivos, 1249 tests en verde y 1 omitido. Cobertura cumplida y `check-zoneless` superado.

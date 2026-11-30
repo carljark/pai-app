@@ -3,10 +3,19 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { User, AuthResponse, LoginCredentials, RegisterData } from '../models/auth.model';
 import { AuthMapper } from '../mappers/auth.mapper';
-import { isTokenExpired } from './session-token';
+import { isTokenExpired, tokenUser } from './session-token';
 
 const TOKEN_KEY = 'pai_token';
 const USER_KEY = 'pai_user';
+
+/** Solo se sustituye el usuario si cambia algo: `currentUser` dispara recargas en otros servicios. */
+const sameUser = (a: User, b: User | null) =>
+  !!b &&
+  (a._id === b._id || a._id === b.id) &&
+  a.name === b.name &&
+  a.email === b.email &&
+  a.role === b.role &&
+  a.canUseAi === b.canUseAi;
 
 @Injectable({ providedIn: 'root' })
 export class AuthFacade {
@@ -48,9 +57,18 @@ export class AuthFacade {
     this.clearSession();
   }
 
-  /** Guarda el token renovado por el backend, si sigue habiendo sesión. */
+  /**
+   * Guarda el token renovado por el backend, si sigue habiendo sesión. El token trae los datos
+   * actuales del usuario (rol, permiso de IA, nombre), así que la pantalla se actualiza con ellos.
+   */
   storeRefreshedToken(token: string) {
-    if (localStorage.getItem(TOKEN_KEY)) localStorage.setItem(TOKEN_KEY, token);
+    if (!localStorage.getItem(TOKEN_KEY)) return;
+    localStorage.setItem(TOKEN_KEY, token);
+    const user = tokenUser(token);
+    if (user && !sameUser(user, this.currentUser())) {
+      localStorage.setItem(USER_KEY, AuthMapper.toStorage(user));
+      this.currentUser.set(user);
+    }
   }
 
   /** El backend rechazó el token: se cierra la sesión y el login mostrará el aviso. */

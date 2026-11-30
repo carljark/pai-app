@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AuthFacade } from './auth.facade';
 
-const fakeJwt = (payload: object) => `h.${btoa(JSON.stringify(payload))}.f`;
+const fakeJwt = (payload: object) =>
+  `h.${btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(payload))))}.f`;
 const expiredJwt = () => fakeJwt({ exp: Math.floor(Date.now() / 1000) - 60 });
 const validJwt = () => fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
 const newFacade = () => TestBed.runInInjectionContext(() => new AuthFacade());
@@ -154,5 +155,49 @@ describe('AuthFacade', () => {
     facade.login({ email: 'a', password: 'b' }).subscribe();
     httpMock.expectOne('/api/auth/login').flush({ token: 'x', user: { _id: '1' } });
     expect(facade.consumeSessionExpired()).toBe(false);
+  });
+
+  it('storeRefreshedToken actualiza el usuario en pantalla si el token trae datos nuevos', () => {
+    const before = {
+      _id: 'u1',
+      name: 'Ana',
+      email: 'a@t.com',
+      role: 'teacher',
+      canUseAi: true,
+    } as const;
+    localStorage.setItem('pai_token', 'viejo');
+    facade.currentUser.set({ ...before });
+
+    facade.storeRefreshedToken(fakeJwt({ ...before, role: 'admin', canUseAi: false }));
+    expect(facade.currentUser()).toEqual({ ...before, role: 'admin', canUseAi: false });
+    expect(JSON.parse(localStorage.getItem('pai_user')!).role).toBe('admin');
+  });
+
+  it('storeRefreshedToken no toca el usuario si el token trae los mismos datos', () => {
+    const user = {
+      _id: 'u1',
+      name: 'Ana',
+      email: 'a@t.com',
+      role: 'teacher',
+      canUseAi: true,
+    } as const;
+    localStorage.setItem('pai_token', 'viejo');
+    facade.currentUser.set({ ...user });
+    const current = facade.currentUser();
+
+    facade.storeRefreshedToken(fakeJwt(user));
+    expect(facade.currentUser()).toBe(current);
+    expect(localStorage.getItem('pai_user')).toBeNull();
+
+    facade.currentUser.set({
+      id: 'u1',
+      name: 'Ana',
+      email: 'a@t.com',
+      role: 'teacher',
+      canUseAi: true,
+    });
+    const legacy = facade.currentUser();
+    facade.storeRefreshedToken(fakeJwt(user));
+    expect(facade.currentUser()).toBe(legacy);
   });
 });

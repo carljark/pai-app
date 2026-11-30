@@ -167,6 +167,13 @@ export const TRANSLATIONS_ES = {
   authRegisterBtn: 'Registrarse',
   authToRegister: '¿No tienes cuenta? Regístrate',
   authToLogin: '¿Ya tienes cuenta? Inicia sesión',
+  authLanguageLabel: 'Idioma',
+  authLoginError: 'Error al iniciar sesión',
+  authRegisterError: 'Error al registrarse',
+  authInvalidCredentials: 'Correo electrónico o contraseña incorrectos',
+  authEmailTaken: 'Este correo electrónico ya está registrado',
+  authRegisterSuccess: 'Registro completado. Espera a que un administrador apruebe tu cuenta.',
+  authSessionExpired: 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
 
   // MODALS & NOTIFICATIONS
   modalAttention: 'Atención',

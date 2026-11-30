@@ -1,94 +1,69 @@
-<div
-  style="
-    max-width: 400px;
-    margin: 100px auto;
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  "
->
-  <h2 style="text-align: center; color: #2c3e50; margin-top: 0">Plataforma PAI</h2>
-  <p style="text-align: center; color: #7f8c8d; margin-bottom: 25px">
-    {{ authMode() === 'login' ? 'Inicia sesión para continuar' : 'Crea una cuenta' }}
+<div class="auth-form">
+  <div class="auth-form__languages" role="group" [attr.aria-label]="t().authLanguageLabel">
+    @for (language of languages; track language.value) {
+      <button
+        type="button"
+        class="auth-form__language"
+        [class.auth-form__language--active]="layout.language() === language.value"
+        [attr.aria-pressed]="layout.language() === language.value"
+        (click)="setLanguage(language.value)"
+      >
+        {{ language.label }}
+      </button>
+    }
+  </div>
+
+  <h2 class="auth-form__title">{{ t().authTitle }}</h2>
+  <p class="auth-form__subtitle">
+    {{ authMode() === 'login' ? t().authLoginSubtitle : t().authRegisterSubtitle }}
   </p>
 
-  @if (authError()) {
-    <div
-      style="
-        background: #fde5e5;
-        color: #c0392b;
-        padding: 10px;
-        border-radius: 6px;
-        margin-bottom: 15px;
-        font-size: 0.9rem;
-        text-align: center;
-      "
-    >
-      {{ authError() }}
+  @if (authError(); as error) {
+    <div class="auth-form__message auth-form__message--error" role="alert">{{ t()[error] }}</div>
+  }
+  @if (successMessage(); as message) {
+    <div class="auth-form__message auth-form__message--success" role="status">
+      {{ t()[message] }}
     </div>
   }
 
-  <div style="display: flex; flex-direction: column; gap: 15px">
+  <form class="auth-form__fields" (ngSubmit)="submit()">
     @if (authMode() === 'register') {
       <input
+        class="auth-form__input"
         type="text"
+        name="name"
+        autocomplete="name"
         [ngModel]="authForm().name"
         (ngModelChange)="authForm.set({ ...authForm(), name: $event })"
-        placeholder="Nombre completo"
-        style="padding: 12px; border: 1px solid #bdc3c7; border-radius: 6px; font-size: 1rem"
+        [placeholder]="t().authNamePlaceholder"
       />
     }
     <input
+      class="auth-form__input"
       type="email"
+      name="email"
+      autocomplete="email"
       [ngModel]="authForm().email"
       (ngModelChange)="authForm.set({ ...authForm(), email: $event })"
-      placeholder="Correo electrónico"
-      style="padding: 12px; border: 1px solid #bdc3c7; border-radius: 6px; font-size: 1rem"
+      [placeholder]="t().authEmailPlaceholder"
     />
     <input
+      class="auth-form__input"
       type="password"
+      name="password"
+      [attr.autocomplete]="authMode() === 'login' ? 'current-password' : 'new-password'"
       [ngModel]="authForm().password"
       (ngModelChange)="authForm.set({ ...authForm(), password: $event })"
-      placeholder="Contraseña"
-      style="padding: 12px; border: 1px solid #bdc3c7; border-radius: 6px; font-size: 1rem"
+      [placeholder]="t().authPasswordPlaceholder"
     />
 
-    <button
-      (click)="authMode() === 'login' ? login() : register()"
-      style="
-        background: #2980b9;
-        color: white;
-        border: none;
-        padding: 12px;
-        border-radius: 6px;
-        font-size: 1.1rem;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background 0.2s;
-      "
-    >
-      {{ authMode() === 'login' ? 'Entrar' : 'Registrarse' }}
+    <button type="submit" class="btn-primary auth-form__submit">
+      {{ authMode() === 'login' ? t().authLoginBtn : t().authRegisterBtn }}
     </button>
-  </div>
+  </form>
 
-  <div style="text-align: center; margin-top: 20px">
-    <button
-      (click)="authMode.set(authMode() === 'login' ? 'register' : 'login')"
-      style="
-        background: none;
-        border: none;
-        color: #2980b9;
-        text-decoration: underline;
-        cursor: pointer;
-        font-size: 0.95rem;
-      "
-    >
-      {{
-        authMode() === 'login'
-          ? '¿No tienes cuenta? Regístrate'
-          : '¿Ya tienes cuenta? Inicia sesión'
-      }}
-    </button>
-  </div>
+  <button type="button" class="auth-form__toggle" (click)="toggleMode()">
+    {{ authMode() === 'login' ? t().authToRegister : t().authToLogin }}
+  </button>
 </div>

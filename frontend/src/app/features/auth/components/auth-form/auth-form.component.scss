@@ -1,0 +1,104 @@
+@use '../../../../../styles/variables' as variables;
+
+.auth-form {
+  max-width: 400px;
+  margin: 100px auto;
+  padding: variables.$spacing-8;
+  background: variables.$color-surface;
+  border-radius: variables.$border-radius-lg;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.auth-form__languages {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto variables.$spacing-5;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-full;
+  overflow: hidden;
+}
+
+.auth-form__language {
+  min-width: 6.5rem;
+  padding: variables.$spacing-1 variables.$spacing-4;
+  border: none;
+  background: variables.$color-surface;
+  color: variables.$color-text-main;
+  font-size: variables.$font-size-sm;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-border-focus;
+    outline-offset: -2px;
+  }
+}
+
+.auth-form__language--active {
+  background: variables.$color-primary;
+  color: variables.$color-surface;
+  font-weight: variables.$font-weight-semibold;
+}
+
+.auth-form__title {
+  margin-top: 0;
+  text-align: center;
+  color: variables.$color-text-main;
+}
+
+.auth-form__subtitle {
+  margin-bottom: variables.$spacing-6;
+  text-align: center;
+  color: variables.$color-text-muted;
+}
+
+.auth-form__message {
+  margin-bottom: variables.$spacing-4;
+  padding: variables.$spacing-3;
+  border-radius: variables.$border-radius-md;
+  font-size: variables.$font-size-sm;
+  text-align: center;
+}
+
+.auth-form__message--error {
+  background: variables.$color-danger-bg;
+  color: variables.$color-danger;
+}
+
+.auth-form__message--success {
+  background: variables.$color-success-bg;
+  color: variables.$color-primary-dark;
+}
+
+.auth-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: variables.$spacing-4;
+}
+
+.auth-form__input {
+  padding: variables.$spacing-3;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-md;
+  font-size: variables.$font-size-base;
+
+  &:focus {
+    outline: none;
+    border-color: variables.$color-border-focus;
+  }
+}
+
+.auth-form__submit {
+  padding: variables.$spacing-3;
+  font-size: variables.$font-size-lg;
+}
+
+.auth-form__toggle {
+  display: block;
+  margin: variables.$spacing-5 auto 0;
+  border: none;
+  background: none;
+  color: variables.$color-primary;
+  font-size: variables.$font-size-sm;
+  text-decoration: underline;
+  cursor: pointer;
+}

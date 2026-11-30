@@ -2,46 +2,80 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthFacade } from '../../services/auth.facade';
+import { LayoutService } from '../../../../services/layout.service';
+import { TranslationService } from '../../../../services/translation.service';
+
+type Language = 'castellano' | 'catalan';
+
+/** Mensajes del formulario: se guardan como clave para que cambien con el idioma. */
+export type AuthMessage =
+  | 'authLoginError'
+  | 'authRegisterError'
+  | 'authInvalidCredentials'
+  | 'authEmailTaken'
+  | 'authRegisterSuccess'
+  | 'authSessionExpired';
 
 @Component({
   selector: 'app-auth-form',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './auth-form.component.html',
+  styleUrl: './auth-form.component.scss',
 })
 export class AuthFormComponent {
   private authFacade = inject(AuthFacade);
+  layout = inject(LayoutService);
+  t = inject(TranslationService).t;
+
+  readonly languages: { value: Language; label: string }[] = [
+    { value: 'castellano', label: 'Castellano' },
+    { value: 'catalan', label: 'Català' },
+  ];
 
   authMode = signal<'login' | 'register'>('login');
   authForm = signal({ email: '', password: '', name: '' });
-  authError = signal('');
-  successMessage = signal('');
+  authError = signal<AuthMessage | null>(null);
+  successMessage = signal<AuthMessage | null>(null);
 
   constructor() {
     if (this.authFacade.consumeSessionExpired()) {
-      this.authError.set('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+      this.authError.set('authSessionExpired');
     }
   }
 
+  setLanguage(language: Language) {
+    this.layout.language.set(language);
+  }
+
+  toggleMode() {
+    this.authMode.set(this.authMode() === 'login' ? 'register' : 'login');
+  }
+
+  submit() {
+    if (this.authMode() === 'login') this.login();
+    else this.register();
+  }
+
   login() {
-    this.authError.set('');
+    this.authError.set(null);
     this.authFacade
       .login({ email: this.authForm().email, password: this.authForm().password })
       .subscribe({
-        error: (err) => this.authError.set(err.error?.error || 'Error al iniciar sesión'),
+        error: (err) =>
+          this.authError.set(err.status === 400 ? 'authInvalidCredentials' : 'authLoginError'),
       });
   }
 
   register() {
-    this.authError.set('');
+    this.authError.set(null);
     this.authFacade.register(this.authForm()).subscribe({
       next: () => {
-        this.successMessage.set(
-          'Registro exitoso. Espera a que un administrador apruebe tu cuenta.',
-        );
+        this.successMessage.set('authRegisterSuccess');
         this.authMode.set('login');
       },
-      error: (err) => this.authError.set(err.error?.error || 'Error al registrarse'),
+      error: (err) =>
+        this.authError.set(err.status === 400 ? 'authEmailTaken' : 'authRegisterError'),
     });
   }
 }

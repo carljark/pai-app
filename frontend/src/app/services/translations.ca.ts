@@ -168,6 +168,13 @@ export const TRANSLATIONS_CA = {
   authRegisterBtn: 'Registrar-se',
   authToRegister: "No tens compte? Registra't",
   authToLogin: 'Ja tens compte? Inicia sessió',
+  authLanguageLabel: 'Idioma',
+  authLoginError: 'Error en iniciar la sessió',
+  authRegisterError: 'Error en registrar-se',
+  authInvalidCredentials: 'Correu electrònic o contrasenya incorrectes',
+  authEmailTaken: 'Aquest correu electrònic ja està registrat',
+  authRegisterSuccess: "Registre completat. Espera que un administrador aprovi el teu compte.",
+  authSessionExpired: 'La teva sessió ha caducat. Torna a iniciar sessió.',
 
   // MODALS & NOTIFICATIONS
   modalAttention: 'Atenció',

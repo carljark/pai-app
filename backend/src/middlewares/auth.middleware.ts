@@ -5,6 +5,9 @@ import { JWT_SECRET, REFRESHED_TOKEN_HEADER, needsRefresh, refreshSessionToken }
 
 export { JWT_SECRET } from './session-token';
 
+/** Código del 401 cuando la cuenta de la sesión se ha eliminado. */
+export const ACCOUNT_DELETED_CODE = 'ACCOUNT_DELETED';
+
 export interface AuthRequest extends Request {
   user?: any;
 }
@@ -50,7 +53,8 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
   }
   req.user = payload;
   if (!(await slideSession(req, res, payload))) {
-    res.status(401).json({ error: 'El usuario de la sesión ya no existe' });
+    // El código permite al frontend avisar de que la cuenta se ha eliminado, no de que caducó
+    res.status(401).json({ error: 'El usuario de la sesión ya no existe', code: ACCOUNT_DELETED_CODE });
     return;
   }
   next();

@@ -14,7 +14,8 @@ export type AuthMessage =
   | 'authInvalidCredentials'
   | 'authEmailTaken'
   | 'authRegisterSuccess'
-  | 'authSessionExpired';
+  | 'authSessionExpired'
+  | 'authAccountDeleted';
 
 @Component({
   selector: 'app-auth-form',
@@ -39,8 +40,9 @@ export class AuthFormComponent {
   successMessage = signal<AuthMessage | null>(null);
 
   constructor() {
-    if (this.authFacade.consumeSessionExpired()) {
-      this.authError.set('authSessionExpired');
+    const sessionEnd = this.authFacade.consumeSessionEnd();
+    if (sessionEnd) {
+      this.authError.set(sessionEnd === 'deleted' ? 'authAccountDeleted' : 'authSessionExpired');
     }
   }
 

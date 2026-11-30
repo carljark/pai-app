@@ -118,8 +118,8 @@ describe('AuthFacade', () => {
     expect(f.currentUser()).toBeNull();
     expect(localStorage.getItem('pai_token')).toBeNull();
     expect(localStorage.getItem('pai_user')).toBeNull();
-    expect(f.consumeSessionExpired()).toBe(true);
-    expect(f.consumeSessionExpired()).toBe(false);
+    expect(f.consumeSessionEnd()).toBe('expired');
+    expect(f.consumeSessionEnd()).toBeNull();
   });
 
   it('al arrancar con un token vigente conserva la sesión', () => {
@@ -127,7 +127,7 @@ describe('AuthFacade', () => {
     localStorage.setItem('pai_user', JSON.stringify({ _id: '1', name: 'Ana' }));
     const f = newFacade();
     expect(f.currentUser()?.name).toBe('Ana');
-    expect(f.consumeSessionExpired()).toBe(false);
+    expect(f.consumeSessionEnd()).toBeNull();
   });
 
   it('storeRefreshedToken solo sustituye el token si sigue habiendo sesión', () => {
@@ -140,13 +140,20 @@ describe('AuthFacade', () => {
 
   it('expireSession cierra la sesión y deja el aviso; sin sesión no hace nada', () => {
     facade.expireSession();
-    expect(facade.consumeSessionExpired()).toBe(false);
+    expect(facade.consumeSessionEnd()).toBeNull();
     localStorage.setItem('pai_token', 't');
     facade.currentUser.set({ _id: '1' } as any);
     facade.expireSession();
     expect(facade.currentUser()).toBeNull();
     expect(localStorage.getItem('pai_token')).toBeNull();
-    expect(facade.consumeSessionExpired()).toBe(true);
+    expect(facade.consumeSessionEnd()).toBe('expired');
+  });
+
+  it('expireSession recuerda si la cuenta se ha eliminado', () => {
+    localStorage.setItem('pai_token', 't');
+    facade.expireSession('deleted');
+    expect(facade.consumeSessionEnd()).toBe('deleted');
+    expect(facade.consumeSessionEnd()).toBeNull();
   });
 
   it('un login correcto descarta el aviso de sesión caducada', () => {
@@ -154,7 +161,7 @@ describe('AuthFacade', () => {
     facade.expireSession();
     facade.login({ email: 'a', password: 'b' }).subscribe();
     httpMock.expectOne('/api/auth/login').flush({ token: 'x', user: { _id: '1' } });
-    expect(facade.consumeSessionExpired()).toBe(false);
+    expect(facade.consumeSessionEnd()).toBeNull();
   });
 
   it('storeRefreshedToken actualiza el usuario en pantalla si el token trae datos nuevos', () => {

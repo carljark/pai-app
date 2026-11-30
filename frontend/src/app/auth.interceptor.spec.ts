@@ -60,7 +60,16 @@ describe('authInterceptor', () => {
   it('cierra la sesión si el backend rechaza el token', () => {
     localStorage.setItem('pai_token', 'tok');
     fail401('/api/projects');
-    expect(auth.expireSession).toHaveBeenCalled();
+    expect(auth.expireSession).toHaveBeenCalledWith('expired');
+  });
+
+  it('distingue el 401 de una cuenta eliminada', () => {
+    localStorage.setItem('pai_token', 'tok');
+    http.get('/api/users/me/session').subscribe({ error: () => {} });
+    httpMock
+      .expectOne('/api/users/me/session')
+      .flush({ code: 'ACCOUNT_DELETED' }, { status: 401, statusText: 'Unauthorized' });
+    expect(auth.expireSession).toHaveBeenCalledWith('deleted');
   });
 
   it('no cierra la sesión por un 401 sin token, en el login o por otros errores', () => {

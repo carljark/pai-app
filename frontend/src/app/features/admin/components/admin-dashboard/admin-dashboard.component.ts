@@ -5,6 +5,8 @@ import { AdminFacade } from '../../services/admin.facade';
 import { FeedbackService } from '../../../feedback/services/feedback.service';
 import { ProjectsFacade } from '../../../projects/services/projects.facade';
 import { ActivityLog } from '../../models/admin.model';
+import { AppFacade } from '../../../../app.facade';
+import { TranslationService } from '../../../../services/translation.service';
 import { AdminSolicitudesComponent } from '../admin-solicitudes/admin-solicitudes.component';
 import { ProjectsTransferComponent } from '../projects-transfer/projects-transfer.component';
 
@@ -18,6 +20,8 @@ export class AdminDashboardComponent {
   adminFacade = inject(AdminFacade);
   feedbackService = inject(FeedbackService);
   projects = inject(ProjectsFacade);
+  private appFacade = inject(AppFacade);
+  private trans = inject(TranslationService);
 
   schoolSettings = signal({ schoolName: '', schoolCity: '', schoolContext: '' });
   isSavingSettings = signal(false);
@@ -97,8 +101,27 @@ export class AdminDashboardComponent {
     this.adminFacade.updateUserAi(userId, !currentStatus).subscribe();
   }
 
-  deleteUser(userId: string) {
-    this.adminFacade.deleteUser(userId).subscribe();
+  /** Pide confirmación antes de eliminar la cuenta: no se puede deshacer. */
+  deleteUser(user: { _id: string; name: string; email: string }) {
+    const t = this.trans.t();
+    this.appFacade.confirmTitle.set(t.adminDeleteUserTitle);
+    this.appFacade.confirmMessage.set(
+      t.adminDeleteUserConfirm.replace('{user}', `${user.name} (${user.email})`),
+    );
+    this.appFacade.confirmAction.set(() => this.confirmDeleteUser(user._id));
+    this.appFacade.showConfirmModal.set(true);
+  }
+
+  private confirmDeleteUser(userId: string) {
+    this.adminFacade.deleteUser(userId).subscribe({
+      next: () => this.appFacade.showConfirmModal.set(false),
+      error: (err) => {
+        this.appFacade.showConfirmModal.set(false);
+        this.appFacade.errorTitle.set(this.trans.t().adminDeleteUserTitle);
+        this.appFacade.errorMessage.set(err.error?.error || this.trans.t().adminDeleteUserError);
+        this.appFacade.showErrorModal.set(true);
+      },
+    });
   }
 
   getLogModel(log: ActivityLog): string | null {

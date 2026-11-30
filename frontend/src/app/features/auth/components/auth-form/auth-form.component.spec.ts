@@ -32,7 +32,7 @@ describe('AuthFormComponent', () => {
     authFacadeMock = {
       login: vi.fn(() => of({})),
       register: vi.fn(() => of({})),
-      consumeSessionExpired: vi.fn(() => false),
+      consumeSessionEnd: vi.fn(() => null),
     };
     await TestBed.configureTestingModule({
       imports: [AuthFormComponent],
@@ -117,12 +117,20 @@ describe('AuthFormComponent', () => {
   });
 
   it('avisa de que la sesión ha caducado, en el idioma elegido', async () => {
-    authFacadeMock.consumeSessionExpired.mockReturnValue(true);
+    authFacadeMock.consumeSessionEnd.mockReturnValue('expired');
     layout.language.set('catalan');
     fixture = TestBed.createComponent(AuthFormComponent);
     await render();
     expect(fixture.componentInstance.authError()).toBe('authSessionExpired');
     expect(text()).toContain('La teva sessió ha caducat');
+  });
+
+  it('avisa de que la cuenta se ha eliminado', async () => {
+    authFacadeMock.consumeSessionEnd.mockReturnValue('deleted');
+    fixture = TestBed.createComponent(AuthFormComponent);
+    await render();
+    expect(fixture.componentInstance.authError()).toBe('authAccountDeleted');
+    expect(text()).toContain('Tu cuenta se ha eliminado');
   });
 
   it('al cambiar entre login y registro descarta los mensajes anteriores', async () => {

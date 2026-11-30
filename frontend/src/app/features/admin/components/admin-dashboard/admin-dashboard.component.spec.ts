@@ -8,6 +8,7 @@ import { signal } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ActivityLog } from '../../models/admin.model';
 import { ProjectsTransferService } from '../../services/projects-transfer.service';
+import { AppFacade } from '../../../../app.facade';
 
 // Los tests usan logs parciales
 const asLog = (l: object) => l as ActivityLog;
@@ -18,6 +19,7 @@ describe('AdminDashboardComponent', () => {
   let mockFacade: any;
   let mockFeedbackService: any;
   let mockProjects: any;
+  let mockApp: any;
 
   beforeEach(async () => {
     mockFacade = {
@@ -112,12 +114,23 @@ describe('AdminDashboardComponent', () => {
       ),
     };
 
+    mockApp = {
+      showConfirmModal: signal(false),
+      confirmTitle: signal(''),
+      confirmMessage: signal(''),
+      confirmAction: signal(() => {}),
+      showErrorModal: signal(false),
+      errorTitle: signal(''),
+      errorMessage: signal(''),
+    };
+
     await TestBed.configureTestingModule({
       imports: [AdminDashboardComponent],
       providers: [
         { provide: AdminFacade, useValue: mockFacade },
         { provide: FeedbackService, useValue: mockFeedbackService },
         { provide: ProjectsFacade, useValue: mockProjects },
+        { provide: AppFacade, useValue: mockApp },
         // El test que pulsa todos los botones también pulsa los de exportar/importar
         {
           provide: ProjectsTransferService,
@@ -135,6 +148,30 @@ describe('AdminDashboardComponent', () => {
     fixture.detectChanges();
   });
 
+  it('eliminar un usuario pide confirmación y borra solo al confirmar', () => {
+    component.deleteUser({ _id: '1', name: 'Ana', email: 'a@test.com' });
+    expect(mockApp.showConfirmModal()).toBe(true);
+    expect(mockApp.confirmTitle()).toBe('Eliminar usuario');
+    expect(mockApp.confirmMessage()).toContain('Ana (a@test.com)');
+    expect(mockFacade.deleteUser).not.toHaveBeenCalled();
+    mockApp.confirmAction()();
+    expect(mockFacade.deleteUser).toHaveBeenCalledWith('1');
+    expect(mockApp.showConfirmModal()).toBe(false);
+  });
+
+  it('si falla el borrado muestra el error del servidor o uno genérico', () => {
+    mockFacade.deleteUser.mockReturnValue(throwError(() => ({ error: { error: 'No puedes' } })));
+    component.deleteUser({ _id: '1', name: 'Ana', email: 'a@test.com' });
+    mockApp.confirmAction()();
+    expect(mockApp.showConfirmModal()).toBe(false);
+    expect(mockApp.showErrorModal()).toBe(true);
+    expect(mockApp.errorMessage()).toBe('No puedes');
+    mockFacade.deleteUser.mockReturnValue(throwError(() => ({})));
+    component.deleteUser({ _id: '1', name: 'Ana', email: 'a@test.com' });
+    mockApp.confirmAction()();
+    expect(mockApp.errorMessage()).toBe('No se ha podido eliminar el usuario');
+  });
+
   it('should cover component methods directly', () => {
     // approveUser
     component.approveUser('1');
@@ -144,9 +181,9 @@ describe('AdminDashboardComponent', () => {
     component.changeRole('1', 'admin');
     expect(mockFacade.updateUserRole).toHaveBeenCalledWith('1', 'admin');
 
-    // deleteUser
-    component.deleteUser('1');
-    expect(mockFacade.deleteUser).toHaveBeenCalledWith('1');
+    // deleteUser: solo borra al confirmar (ver el test de confirmación)
+    component.deleteUser({ _id: '1', name: 'Ana', email: 'a@test.com' });
+    expect(mockFacade.deleteUser).not.toHaveBeenCalled();
 
     // toggleAiAccess
     component.toggleAiAccess('2', false);

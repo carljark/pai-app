@@ -80,6 +80,7 @@ describe('Sesión deslizante', () => {
     const expired = agedToken({ _id: user._id, role: 'teacher' }, 8 * 24 * 3600);
     const res = await get(expired);
     expect(res.status).toBe(401);
+    expect(res.body.code).toBeUndefined();
   });
 
   it('si el usuario ya no existe, devuelve 401 al renovar', async () => {
@@ -154,6 +155,7 @@ describe('Sesión deslizante', () => {
     expect(del.status).toBe(200);
     const res = await request(app).get('/api/users/me/session').set('Authorization', `Bearer ${userToken}`);
     expect(res.status).toBe(401);
+    expect(res.body.code).toBe('ACCOUNT_DELETED');
   });
 
   it('GET /api/users/me/session responde sin renovar un token reciente', async () => {

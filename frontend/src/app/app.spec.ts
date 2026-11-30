@@ -36,7 +36,7 @@ describe('App', () => {
 
     authFacadeMock = {
       currentUser: signal(null),
-      consumeSessionExpired: () => false,
+      consumeSessionEnd: () => null,
     };
 
     appFacadeMock = {

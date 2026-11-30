@@ -6,6 +6,9 @@ import { AuthMapper } from '../mappers/auth.mapper';
 import { isTokenExpired, tokenUser } from './session-token';
 
 const TOKEN_KEY = 'pai_token';
+
+/** Motivo por el que el backend cerró la sesión: el login muestra un aviso distinto para cada uno. */
+export type SessionEndReason = 'expired' | 'deleted';
 const USER_KEY = 'pai_user';
 
 /** Solo se sustituye el usuario si cambia algo: `currentUser` dispara recargas en otros servicios. */
@@ -23,14 +26,14 @@ export class AuthFacade {
   private apiUrl = '/api/auth';
 
   currentUser = signal<User | null>(null);
-  /** La sesión terminó por caducidad (no por un cierre voluntario): el login lo avisa. */
-  private sessionExpired = false;
+  /** La sesión terminó sin un cierre voluntario (caducidad o cuenta eliminada): el login lo avisa. */
+  private sessionEnd: SessionEndReason | null = null;
 
   constructor() {
     const token = localStorage.getItem(TOKEN_KEY);
     if (token && isTokenExpired(token)) {
       this.clearSession();
-      this.sessionExpired = true;
+      this.sessionEnd = 'expired';
       return;
     }
     this.currentUser.set(AuthMapper.fromStorage(localStorage.getItem(USER_KEY)));
@@ -43,7 +46,7 @@ export class AuthFacade {
           localStorage.setItem(TOKEN_KEY, res.token);
           localStorage.setItem(USER_KEY, AuthMapper.toStorage(res.user));
           this.currentUser.set(res.user);
-          this.sessionExpired = false;
+          this.sessionEnd = null;
         }
       }),
     );
@@ -79,18 +82,18 @@ export class AuthFacade {
     this.http.get('/api/users/me/session').subscribe({ error: () => undefined });
   }
 
-  /** El backend rechazó el token: se cierra la sesión y el login mostrará el aviso. */
-  expireSession() {
+  /** El backend rechazó el token: se cierra la sesión y el login mostrará el aviso del motivo. */
+  expireSession(reason: SessionEndReason = 'expired') {
     if (!this.currentUser() && !localStorage.getItem(TOKEN_KEY)) return;
     this.clearSession();
-    this.sessionExpired = true;
+    this.sessionEnd = reason;
   }
 
-  /** Devuelve si la sesión caducó y olvida el aviso para no repetirlo. */
-  consumeSessionExpired(): boolean {
-    const expired = this.sessionExpired;
-    this.sessionExpired = false;
-    return expired;
+  /** Devuelve por qué terminó la sesión (o `null`) y olvida el aviso para no repetirlo. */
+  consumeSessionEnd(): SessionEndReason | null {
+    const reason = this.sessionEnd;
+    this.sessionEnd = null;
+    return reason;
   }
 
   isAuthenticated(): boolean {

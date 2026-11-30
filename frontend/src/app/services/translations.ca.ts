@@ -175,6 +175,11 @@ export const TRANSLATIONS_CA = {
   authEmailTaken: 'Aquest correu electrònic ja està registrat',
   authRegisterSuccess: "Registre completat. Espera que un administrador aprovi el teu compte.",
   authSessionExpired: 'La teva sessió ha caducat. Torna a iniciar sessió.',
+  adminDeleteUserTitle: 'Eliminar usuari',
+  adminDeleteUserConfirm:
+    "Segur que vols eliminar el compte de {user}? Perdrà l'accés i se li tancarà la sessió. Aquesta acció no es pot desfer.",
+  adminDeleteUserError: "No s'ha pogut eliminar l'usuari",
+  authAccountDeleted: "El teu compte s'ha eliminat. Si creus que és un error, contacta amb un administrador.",
 
   // MODALS & NOTIFICATIONS
   modalAttention: 'Atenció',

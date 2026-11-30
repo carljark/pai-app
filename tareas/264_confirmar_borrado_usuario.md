@@ -40,4 +40,8 @@ En la prueba de la tarea 263 aparecieron dos problemas:
 
 - `cd backend && npm run typecheck`: 0 errores. `npm test`: 47 archivos, 603 tests en verde.
 - `cd frontend`: `npx eslint` sobre los archivos tocados, `npx ngc -p tsconfig.app.json --noEmit` y `npx tsc -p tsconfig.spec.json --noEmit`, sin errores. `npm test`: 139 archivos, 1256 tests en verde y 1 omitido. Cobertura cumplida y `check-zoneless` superado.
-- Sin prueba manual en el navegador para estos dos cambios; los cubren los tests unitarios y de integración.
+- Prueba manual en Chrome, en local, con dos cuentas de prueba (administrador en `localhost:4200`, docente en `127.0.0.1:4200`):
+  - «Eliminar» abre la confirmación con nombre y correo; «Cancelar» no borra nada.
+  - Borrar la propia cuenta de administrador muestra «No puedes eliminar tu propia cuenta de administrador».
+  - Al confirmar el borrado del docente, su pestaña vuelve sola al login con «Tu cuenta se ha eliminado…», también en catalán.
+  - Al terminar se borraron las cuentas de prueba de la base local.

@@ -4,6 +4,7 @@ import { ActivityLog } from '../models/ActivityLog';
 import { UserSession } from '../models/UserSession';
 import { deleteUserTokens } from '../services/api-token.service';
 import { OAuthGrant } from '../models/OAuthGrant';
+import { notifySessionChanged } from '../services/session-sync.service';
 
 export const getLogs = async (req: any, res: Response) => {
   try {
@@ -39,6 +40,7 @@ export const updateUserPermissions = async (req: any, res: Response) => {
 
     const user = await User.findByIdAndUpdate(id, updateData, { returnDocument: 'after' }).select('-password');
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+    notifySessionChanged(user._id.toString());
     res.json(user);
   } catch (err) {
     res.status(500).json({ error: 'Error al actualizar permisos' });
@@ -56,6 +58,7 @@ export const deleteUser = async (req: any, res: Response) => {
     // Sus tokens de conexión y aplicaciones conectadas (MCP) dejan de servir con él
     await deleteUserTokens(user._id);
     await OAuthGrant.deleteMany({ userId: user._id });
+    notifySessionChanged(user._id.toString());
     res.json({ message: 'Usuario eliminado exitosamente' });
   } catch (err) {
     res.status(500).json({ error: 'Error al eliminar usuario' });

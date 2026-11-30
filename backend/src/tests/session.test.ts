@@ -8,13 +8,19 @@ import {
   JWT_SECRET,
   REFRESHED_TOKEN_HEADER,
   SESSION_REFRESH_AFTER_SECONDS,
+  clearSessionChanges,
+  markSessionChanged,
   needsRefresh,
   signSessionToken
 } from '../middlewares/session-token';
+import * as sse from '../services/sse.service';
 
 beforeAll(async () => await connectDB());
 afterAll(async () => await closeDB());
-beforeEach(async () => await clearDB());
+beforeEach(async () => {
+  await clearDB();
+  clearSessionChanges();
+});
 
 const HEADER = REFRESHED_TOKEN_HEADER.toLowerCase();
 const URL = '/api/notifications';
@@ -31,7 +37,8 @@ const agedToken = (payload: object, ageSeconds: number, expiresInSeconds = 7 * 2
 const get = (token: string) => request(app).get(URL).set('Authorization', `Bearer ${token}`);
 
 describe('Sesión deslizante', () => {
-  it('needsRefresh solo renueva tokens con más de un día de antigüedad', () => {
+  it('needsRefresh solo renueva tokens con más de 15 minutos de antigüedad', () => {
+    expect(SESSION_REFRESH_AFTER_SECONDS).toBe(15 * 60);
     const now = Date.now();
     expect(needsRefresh({}, now)).toBe(false);
     expect(needsRefresh({ iat: now / 1000 - 60 }, now)).toBe(false);
@@ -92,6 +99,68 @@ describe('Sesión deslizante', () => {
     const res = await get(old);
     spy.mockRestore();
     expect(res.status).toBe(200);
+    expect(res.headers[HEADER]).toBeUndefined();
+  });
+
+  it('needsRefresh renueva los tokens emitidos hasta un cambio de permisos, y no los posteriores', () => {
+    const now = 1_000_000_000;
+    const iat = now / 1000 - 60;
+    expect(needsRefresh({ iat, _id: 'u1' }, now)).toBe(false);
+    markSessionChanged('u1', now);
+    expect(needsRefresh({ iat, _id: 'u1' }, now)).toBe(true);
+    expect(needsRefresh({ iat: now / 1000, _id: 'u1' }, now)).toBe(true); // mismo segundo
+    expect(needsRefresh({ iat: now / 1000 + 1, _id: 'u1' }, now + 1000)).toBe(false);
+    expect(needsRefresh({ iat, _id: 'u2' }, now)).toBe(false);
+  });
+
+  it('markSessionChanged olvida los cambios que ya cubre el umbral de antigüedad', () => {
+    const now = 1_000_000_000;
+    markSessionChanged('viejo', now);
+    const later = now + (SESSION_REFRESH_AFTER_SECONDS + 1) * 1000;
+    markSessionChanged('nuevo', later);
+    // Olvidar el cambio no altera nada: un token anterior a él ya se renueva por antigüedad
+    expect(needsRefresh({ iat: now / 1000 - 5, _id: 'viejo' }, later)).toBe(true);
+    expect(needsRefresh({ iat: later / 1000 - 5, _id: 'viejo' }, later)).toBe(false);
+  });
+
+  it('al cambiar permisos avisa por SSE y renueva al momento el token del usuario', async () => {
+    const admin = await User.create({ name: 'Admin', email: 'admin@test.com', password: 'x', role: 'admin' });
+    const user = await createUser();
+    const userToken = signSessionToken(user);
+    const sendSpy = vi.spyOn(sse, 'sendToUser');
+
+    const update = await request(app)
+      .put(`/api/admin/users/${user._id}/role`)
+      .set('Authorization', `Bearer ${signSessionToken(admin)}`)
+      .send({ role: 'admin', canUseAi: false });
+    expect(update.status).toBe(200);
+    expect(sendSpy).toHaveBeenCalledWith(user._id.toString(), { type: 'SESSION_CHANGED' });
+    sendSpy.mockRestore();
+
+    const res = await request(app).get('/api/users/me/session').set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ role: 'admin', canUseAi: false });
+    const refreshed = jwt.verify(res.headers[HEADER] as string, JWT_SECRET) as jwt.JwtPayload;
+    expect(refreshed).toMatchObject({ role: 'admin', canUseAi: false });
+  });
+
+  it('al borrar un usuario, su siguiente petición cierra la sesión', async () => {
+    const admin = await User.create({ name: 'Admin', email: 'admin@test.com', password: 'x', role: 'admin' });
+    const user = await createUser();
+    const userToken = signSessionToken(user);
+    const del = await request(app)
+      .delete(`/api/admin/users/${user._id}`)
+      .set('Authorization', `Bearer ${signSessionToken(admin)}`);
+    expect(del.status).toBe(200);
+    const res = await request(app).get('/api/users/me/session').set('Authorization', `Bearer ${userToken}`);
+    expect(res.status).toBe(401);
+  });
+
+  it('GET /api/users/me/session responde sin renovar un token reciente', async () => {
+    const user = await createUser();
+    const res = await request(app).get('/api/users/me/session').set('Authorization', `Bearer ${signSessionToken(user)}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ role: 'teacher', canUseAi: true });
     expect(res.headers[HEADER]).toBeUndefined();
   });
 });

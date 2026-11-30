@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getUserDirectory } from '../controllers/user.controller';
+import { getSession, getUserDirectory } from '../controllers/user.controller';
 import { getOnboarding, updateOnboarding } from '../controllers/onboarding.controller';
 import { getMyTokens, createMyToken, revokeMyToken } from '../controllers/api-token.controller';
 import { requireApproved } from '../middlewares/auth.middleware';
@@ -7,6 +7,7 @@ import { requireApproved } from '../middlewares/auth.middleware';
 const router = Router();
 
 router.get('/directory', getUserDirectory);
+router.get('/me/session', getSession);
 router.get('/me/onboarding', getOnboarding);
 router.patch('/me/onboarding', updateOnboarding);
 // Tokens de conexión con asistentes de IA (servidor MCP)

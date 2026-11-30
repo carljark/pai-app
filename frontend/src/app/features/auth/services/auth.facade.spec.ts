@@ -200,4 +200,13 @@ describe('AuthFacade', () => {
     facade.storeRefreshedToken(fakeJwt(user));
     expect(facade.currentUser()).toBe(legacy);
   });
+
+  it('syncSession pide la sesión al backend y tolera errores', () => {
+    facade.syncSession();
+    httpMock.expectOne('/api/users/me/session').flush({});
+    facade.syncSession();
+    httpMock
+      .expectOne('/api/users/me/session')
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+  });
 });

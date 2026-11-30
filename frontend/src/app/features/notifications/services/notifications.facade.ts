@@ -147,6 +147,11 @@ export class NotificationsFacade {
       this.editLockEvent.set({ projectId: raw.projectId || '', lock: raw.lock ?? null });
       return;
     }
+    if (raw.type === 'SESSION_CHANGED') {
+      // Un administrador cambió los permisos de este usuario: se trae el token renovado
+      this.authService.syncSession();
+      return;
+    }
     if (raw.type === 'CONNECTED') {
       // En cada (re)conexión resincronizamos con la base de datos para no perder
       // eventos terminales ocurridos durante una desconexión.

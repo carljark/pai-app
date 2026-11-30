@@ -14,3 +14,12 @@ export const getUserDirectory = async (req: any, res: Response) => {
     res.status(500).json({ error: 'Error al obtener el directorio de usuarios' });
   }
 };
+
+/**
+ * Comprobación ligera de la sesión. El middleware de autenticación renueva aquí el token si hace
+ * falta; el frontend la llama al recibir el aviso SSE `SESSION_CHANGED`.
+ */
+export const getSession = (req: any, res: Response) => {
+  const { _id, role, canUseAi } = req.user ?? {};
+  res.json({ _id, role, canUseAi });
+};

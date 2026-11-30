@@ -71,6 +71,14 @@ export class AuthFacade {
     }
   }
 
+  /**
+   * Pide al backend que renueve ya el token (aviso SSE de cambio de permisos). El interceptor
+   * recoge el token renovado y actualiza el usuario; si la cuenta ya no existe, cierra la sesión.
+   */
+  syncSession() {
+    this.http.get('/api/users/me/session').subscribe({ error: () => undefined });
+  }
+
   /** El backend rechazó el token: se cierra la sesión y el login mostrará el aviso. */
   expireSession() {
     if (!this.currentUser() && !localStorage.getItem(TOKEN_KEY)) return;

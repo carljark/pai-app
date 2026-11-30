@@ -18,6 +18,7 @@ describe('NotificationsFacade', () => {
     updatesSubject = new Subject();
     authFacadeMock = {
       currentUser: signal<any>(null),
+      syncSession: vi.fn(),
     };
     paiServiceMock = {
       listenToProjectUpdates: vi.fn(() => updatesSubject.asObservable()),
@@ -395,6 +396,15 @@ describe('NotificationsFacade', () => {
 
     updatesSubject.next({ type: 'PROJECT_EDIT_LOCK' });
     expect(facade.editLockEvent()).toEqual({ projectId: '', lock: null });
+  });
+
+  it('ante SESSION_CHANGED renueva la sesión sin crear notificaciones', () => {
+    authFacadeMock.currentUser.set({ _id: '1' });
+    TestBed.flushEffects();
+    updatesSubject.next({ type: 'SESSION_CHANGED' });
+    expect(authFacadeMock.syncSession).toHaveBeenCalledTimes(1);
+    expect(facade.notifications()).toEqual([]);
+    expect(facade.latestNotification()).toBeNull();
   });
 
   it('la invitación y el estado del mismo proyecto conviven y se separan', () => {

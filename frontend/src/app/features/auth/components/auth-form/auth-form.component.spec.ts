@@ -124,4 +124,13 @@ describe('AuthFormComponent', () => {
     expect(fixture.componentInstance.authError()).toBe('authSessionExpired');
     expect(text()).toContain('La teva sessió ha caducat');
   });
+
+  it('al cambiar entre login y registro descarta los mensajes anteriores', async () => {
+    component.authError.set('authSessionExpired');
+    component.successMessage.set('authRegisterSuccess');
+    await render();
+    await click('.auth-form__toggle');
+    expect(component.authMode()).toBe('register');
+    expect(root().querySelector('.auth-form__message')).toBeNull();
+  });
 });

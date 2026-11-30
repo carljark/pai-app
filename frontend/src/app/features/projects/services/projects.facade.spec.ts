@@ -74,6 +74,8 @@ describe('ProjectsFacade', () => {
     httpMock = TestBed.inject(HttpTestingController);
     loadNivelesMock();
 
+    // Carga inicial del efecto de sesión: catálogo de modelos, historial y directorio
+    TestBed.flushEffects();
     // Catálogo de modelos (fuente única en el backend)
     httpMock.expectOne('/api/ai/models').flush({
       providers: [
@@ -90,10 +92,10 @@ describe('ProjectsFacade', () => {
       ],
     });
 
-    // Flush initial loadHistory from constructor effect
-    TestBed.flushEffects();
     httpMock.expectOne('/api/projects').flush([]);
     httpMock.expectOne('/api/users/directory').flush([]);
+    // El modelo por defecto se elige en otro efecto, al llegar el catálogo
+    TestBed.flushEffects();
   });
 
   afterEach(() => {
@@ -1377,6 +1379,19 @@ describe('ProjectsFacade', () => {
   });
 
   describe('Effects and Constructor', () => {
+    it('sin sesión no pide nada a la API y lo carga todo al iniciar sesión', () => {
+      mockAuthFacade.currentUser.set(null);
+      TestBed.flushEffects();
+      httpMock.expectNone('/api/ai/models');
+      httpMock.expectNone('/api/projects');
+
+      mockAuthFacade.currentUser.set({ _id: 'u1', name: 'User 1' });
+      TestBed.flushEffects();
+      httpMock.expectOne('/api/ai/models').flush({});
+      httpMock.expectOne('/api/projects').flush([]);
+      httpMock.expectOne('/api/users/directory').flush([]);
+    });
+
     it('should have loadHistory method that can be called', () => {
       expect(typeof facade.loadHistory).toBe('function');
     });

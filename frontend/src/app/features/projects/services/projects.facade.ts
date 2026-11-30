@@ -137,8 +137,6 @@ export class ProjectsFacade {
   // EFFECTS - Sincronización automática
   // ============================================
   constructor() {
-    this.loadAiModels();
-
     // Auto-actualizar modelo cuando cambia el proveedor o carga el catálogo.
     effect(() => {
       const provider = this.selectedAi();
@@ -151,10 +149,12 @@ export class ProjectsFacade {
       }
     });
 
-    // Auto-cargar historial cuando hay usuario autenticado
+    // Auto-cargar catálogo de modelos e historial cuando hay usuario autenticado
+    // (sin sesión, la API respondería 401)
     effect(() => {
       const user = this.authFacade.currentUser();
       if (user) {
+        this.loadAiModels();
         this.loadHistory();
         this.loadDirectory();
       }

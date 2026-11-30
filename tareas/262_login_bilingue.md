@@ -33,4 +33,15 @@ El formulario de inicio de sesión y registro tenía todos los textos fijos en c
 - `npx eslint` sobre los archivos tocados, `npx ngc -p tsconfig.app.json --noEmit` y `npx tsc -p tsconfig.spec.json --noEmit`: sin errores.
 - `cd frontend && npm test`: 139 archivos, 1243 tests en verde y 1 omitido. «All coverage thresholds met» (`auth-form`: 100 % de líneas y funciones, 96,87 % de ramas) y `check-zoneless` superado.
 - Backend sin cambios, así que no se volvió a ejecutar su suite. La última ejecución (tarea 261) estaba en verde.
-- Revisión visual en el navegador: no realizada.
+- Revisión visual en el navegador: hecha tras el despliegue, con los ajustes siguientes.
+
+## Ajustes tras la revisión en el navegador
+
+Revisión en producción (`plappin.org`): castellano, catalán, cambio a registro y aviso de sesión caducada, todo correcto. Se corrigieron dos detalles:
+
+1. **Mensajes que se arrastraban al cambiar de modo.** El aviso de sesión caducada seguía visible al pasar a «Regístrate». Ahora `toggleMode()` descarta `authError` y `successMessage`. El éxito del registro sigue mostrándose porque vuelve al login sin pasar por `toggleMode()`.
+2. **«Error loading AI models» en la consola sin sesión.** `ProjectsFacade` pedía `GET /api/ai/models` en el constructor, antes de iniciar sesión, y la API respondía 401. El catálogo se carga ahora en el efecto que ya cargaba historial y directorio cuando hay usuario (`frontend/src/app/features/projects/services/projects.facade.ts`), de modo que se vuelve a cargar tras cada inicio de sesión.
+
+Tests: `auth-form.component.spec.ts` (el cambio de modo borra los mensajes) y `projects.facade.spec.ts` (sin sesión no se pide nada; al iniciar sesión se cargan catálogo, historial y directorio).
+
+`cd frontend && npm test`: 139 archivos, 1245 tests en verde y 1 omitido. Cobertura cumplida y `check-zoneless` superado. Lint y typecheck sin errores.

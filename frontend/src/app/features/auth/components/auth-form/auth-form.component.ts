@@ -48,7 +48,10 @@ export class AuthFormComponent {
     this.layout.language.set(language);
   }
 
+  /** Al cambiar entre login y registro se descartan los mensajes del modo anterior. */
   toggleMode() {
+    this.authError.set(null);
+    this.successMessage.set(null);
     this.authMode.set(this.authMode() === 'login' ? 'register' : 'login');
   }
 

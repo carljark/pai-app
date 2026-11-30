@@ -18,7 +18,7 @@ Ejemplos:
 
 | Formato | Antes | Ahora (ES) | Ahora (CA) |
 |---|---|---|---|
-| `short` | `11/30/26, 5:43 PM` | `30/11/26, 17:43` | `30/11/26, 17:43` |
+| `short` | `11/30/26, 5:43 PM` | `30/11/26, 17:43` | `30/11/26 17:43` |
 | `shortTime` | `5:43 PM` | `17:43` | `17:43` |
 | `d MMM yyyy` | `30 Nov 2026` | `30 nov 2026` | `30 de nov. 2026` |
 
@@ -43,4 +43,4 @@ Ejemplos:
 
 - `cd frontend`: `npx eslint` sobre los archivos tocados y `npx ngc -p tsconfig.app.json --noEmit`, sin errores. `npm test`: 146 archivos, 1272 tests en verde y 1 omitido. Cobertura cumplida y `check-zoneless` superado. El spec del pipe comprueba los formatos en castellano y catalán.
 - `cd backend && npm test`: 47 archivos, 603 tests en verde (sin cambios en el backend).
-- Sin revisión visual en el navegador; los formatos los cubre el spec del pipe.
+- Revisión en Chrome, en local, con un administrador de prueba. En el panel de administración, «Registrado el: 30/11/26» y «Última actividad 30/11/26, 18:41». Al cambiar a catalán desde el menú, sin recargar, las fechas pasan al momento a «30/11/26 18:41». Después se borró el usuario de prueba de la base local.

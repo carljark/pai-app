@@ -32,6 +32,7 @@ describe('LocalDatePipe', () => {
     layout.language.set('catalan');
     expect(pipe.transform(DATE, 'shortTime')).toBe('17:43');
     expect(pipe.transform(DATE, 'd MMMM yyyy')).toBe('30 de novembre 2026');
+    expect(pipe.transform(DATE, 'd MMM yyyy')).toBe('30 de nov. 2026');
   });
 
   it('sin valor no devuelve nada y por defecto usa el formato medio', () => {

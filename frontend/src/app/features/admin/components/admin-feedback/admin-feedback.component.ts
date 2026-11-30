@@ -1,13 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FeedbackService } from '../../../feedback/services/feedback.service';
 import { TranslationService } from '../../../../services/translation.service';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 /** Buzón de sugerencias y errores que envían los docentes: estado, notas y borrado. */
 @Component({
   selector: 'app-admin-feedback',
   standalone: true,
-  imports: [DatePipe],
+  imports: [LocalDatePipe],
   templateUrl: './admin-feedback.component.html',
   styleUrl: './admin-feedback.component.scss',
 })

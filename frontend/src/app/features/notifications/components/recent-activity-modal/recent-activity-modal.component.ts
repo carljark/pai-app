@@ -4,11 +4,12 @@ import { TranslationService } from '../../../../services/translation.service';
 import { ActivityItem } from '../../models/notification.model';
 import { activityStartTime } from '../../utils/activity-time';
 import { InvitationListComponent } from '../invitation-list/invitation-list.component';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 @Component({
   selector: 'app-recent-activity-modal',
   standalone: true,
-  imports: [CommonModule, InvitationListComponent],
+  imports: [LocalDatePipe, CommonModule, InvitationListComponent],
   templateUrl: './recent-activity-modal.component.html',
 })
 export class RecentActivityModalComponent {

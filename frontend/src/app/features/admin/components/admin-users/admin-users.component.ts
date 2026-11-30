@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { AdminFacade } from '../../services/admin.facade';
 import { AppFacade } from '../../../../app.facade';
 import { TranslationService } from '../../../../services/translation.service';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 interface UserSummary {
   _id: string;
@@ -14,7 +14,7 @@ interface UserSummary {
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [DatePipe],
+  imports: [LocalDatePipe],
   templateUrl: './admin-users.component.html',
   styleUrl: './admin-users.component.scss',
 })

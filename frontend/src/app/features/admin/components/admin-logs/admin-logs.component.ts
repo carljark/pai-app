@@ -1,16 +1,16 @@
 import { Component, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { AdminFacade } from '../../services/admin.facade';
 import { ProjectsFacade } from '../../../projects/services/projects.facade';
 import { ActivityLog } from '../../models/admin.model';
 import { TranslationService } from '../../../../services/translation.service';
 import { fill } from '../../i18n/fill';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 /** Registro de actividad: quién hizo qué y, en las generaciones, modelo, tiempo y errores. */
 @Component({
   selector: 'app-admin-logs',
   standalone: true,
-  imports: [DatePipe],
+  imports: [LocalDatePipe],
   templateUrl: './admin-logs.component.html',
   styleUrl: './admin-logs.component.scss',
 })

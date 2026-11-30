@@ -19,7 +19,7 @@
           >
             <span class="duplicate-projects-modal__link-title">{{ projectTitle(project) }}</span>
             <span class="duplicate-projects-modal__link-meta">
-              {{ project.status }} · {{ project.createdAt | date: 'short' }}
+              {{ project.status }} · {{ project.createdAt | localDate: 'short' }}
               @if (projectModules(project)) {
                 <span> · {{ projectModules(project) }}</span>
               }

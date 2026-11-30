@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { AdminFacade } from '../../services/admin.facade';
 import { TranslationService } from '../../../../services/translation.service';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 /** Métricas de uso: totales, tiempo y exportaciones por usuario y últimas exportaciones. */
 @Component({
   selector: 'app-admin-analytics',
   standalone: true,
-  imports: [DatePipe],
+  imports: [LocalDatePipe],
   templateUrl: './admin-analytics.component.html',
   styleUrl: './admin-analytics.component.scss',
 })

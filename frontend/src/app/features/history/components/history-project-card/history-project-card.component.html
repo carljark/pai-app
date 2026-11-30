@@ -24,7 +24,7 @@
       >
         {{ project().status | uppercase }}
       </span>
-      <span class="history-project-card__meta">{{ project().createdAt | date: 'short' }}</span>
+      <span class="history-project-card__meta">{{ project().createdAt | localDate: 'short' }}</span>
       <span class="history-project-card__meta">• {{ modulesLabel() }}</span>
       @if (project().courseLevel) {
         <span class="history-project-card__tag history-project-card__tag--soft">{{

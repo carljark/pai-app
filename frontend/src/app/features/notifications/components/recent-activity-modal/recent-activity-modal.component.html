@@ -111,9 +111,9 @@
               style="font-size: 0.85rem; color: #95a5a6; white-space: nowrap; margin-left: 15px"
             >
               @if (isToday(p.updatedAt || p.createdAt || p.timestamp)) {
-                {{ p.updatedAt || p.createdAt || p.timestamp | date: 'shortTime' }}
+                {{ p.updatedAt || p.createdAt || p.timestamp | localDate: 'shortTime' }}
               } @else {
-                {{ p.updatedAt || p.createdAt || p.timestamp | date: 'dd/MM/yyyy, HH:mm' }}
+                {{ p.updatedAt || p.createdAt || p.timestamp | localDate: 'dd/MM/yyyy, HH:mm' }}
               }
             </span>
           </div>

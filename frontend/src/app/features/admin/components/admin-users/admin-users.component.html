@@ -20,7 +20,7 @@
             <strong [class]="u.canUseAi ? 'admin-users__ai--on' : 'admin-users__ai--off'">
               {{ u.canUseAi ? t().adminYes : t().adminNo }}
             </strong>
-            | {{ t().adminRegisteredOn }} {{ u.createdAt | date: 'shortDate' }}
+            | {{ t().adminRegisteredOn }} {{ u.createdAt | localDate: 'shortDate' }}
           </p>
         </div>
 

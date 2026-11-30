@@ -8,11 +8,12 @@ import { ProjectsFacade } from '../../../projects/services/projects.facade';
 import { Project } from '../../../projects/models/project.model';
 import { AppFacade } from '../../../../app.facade';
 import { TranslationService } from '../../../../services/translation.service';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 @Component({
   selector: 'app-curriculum-selector',
   standalone: true,
-  imports: [CommonModule, CeCriteriosListComponent, DraggablePanelDirective],
+  imports: [LocalDatePipe, CommonModule, CeCriteriosListComponent, DraggablePanelDirective],
   templateUrl: './curriculum-selector.component.html',
   styleUrls: ['./curriculum-selector.component.scss'],
 })

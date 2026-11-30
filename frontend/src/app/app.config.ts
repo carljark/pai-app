@@ -2,6 +2,7 @@ import { withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './auth.interceptor';
 import {
   ApplicationConfig,
+  LOCALE_ID,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
@@ -16,10 +17,13 @@ import {
 } from 'ngx-markdown';
 
 import { routes } from './app.routes';
+import { APP_DEFAULT_LOCALE } from './pipes/local-date.pipe';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
+    // Formatos de fecha y número en castellano; el pipe `localDate` usa el idioma activo
+    { provide: LOCALE_ID, useValue: APP_DEFAULT_LOCALE },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),

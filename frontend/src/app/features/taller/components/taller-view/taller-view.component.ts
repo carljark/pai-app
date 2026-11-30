@@ -27,10 +27,12 @@ import {
 } from '../../../../components/app-select/app-select.component';
 
 import { HelpButtonComponent } from '../../../help/components/help-button/help-button.component';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 @Component({
   selector: 'app-taller-view',
   standalone: true,
   imports: [
+    LocalDatePipe,
     CommonModule,
     FormsModule,
     MarkdownComponent,

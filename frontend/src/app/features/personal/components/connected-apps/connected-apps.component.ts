@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { TranslationService } from '../../../../services/translation.service';
 import { OAuthConsentService, OAuthGrant } from '../../../oauth/services/oauth-consent.service';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 /**
  * Aplicaciones conectadas por OAuth (p. ej. el conector de claude.ai) e instrucciones para añadir
@@ -10,7 +10,7 @@ import { OAuthConsentService, OAuthGrant } from '../../../oauth/services/oauth-c
 @Component({
   selector: 'app-connected-apps',
   standalone: true,
-  imports: [DatePipe],
+  imports: [LocalDatePipe],
   templateUrl: './connected-apps.component.html',
   styleUrl: './connected-apps.component.scss',
 })

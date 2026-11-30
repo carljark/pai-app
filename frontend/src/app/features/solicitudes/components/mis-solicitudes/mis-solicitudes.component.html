@@ -9,7 +9,7 @@
         </span>
       </header>
       <p class="mis-solicitudes__fecha">
-        {{ trans.t().solEnviadaEl }} {{ s.createdAt | date: 'dd/MM/yyyy' }}
+        {{ trans.t().solEnviadaEl }} {{ s.createdAt | localDate: 'dd/MM/yyyy' }}
       </p>
       <ul class="mis-solicitudes__ciclos">
         @for (c of s.ciclos; track c._id) {

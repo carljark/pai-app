@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { SolicitudesService } from '../../../solicitudes/services/solicitudes.service';
 import {
   ActualizarSolicitudDto,
@@ -11,6 +10,7 @@ import {
 } from '../../../solicitudes/models/solicitud.model';
 import { TranslationService } from '../../../../services/translation.service';
 import { LayoutService } from '../../../../services/layout.service';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 type SolicitudesError = 'adminRequestsLoadError' | 'adminRequestsSaveError';
 
@@ -21,7 +21,7 @@ type SolicitudesError = 'adminRequestsLoadError' | 'adminRequestsSaveError';
 @Component({
   selector: 'app-admin-solicitudes',
   standalone: true,
-  imports: [DatePipe],
+  imports: [LocalDatePipe],
   templateUrl: './admin-solicitudes.component.html',
   styleUrl: './admin-solicitudes.component.scss',
 })

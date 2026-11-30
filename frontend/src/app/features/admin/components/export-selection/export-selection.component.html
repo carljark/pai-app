@@ -41,7 +41,8 @@
               <span class="export-selection__title">{{ p.title }}</span>
               <span class="export-selection__meta">
                 {{ p.owner?.name || p.owner?.email || t().adminNoAuthor }} ·
-                {{ levelLabel(p.tipoNivel) }} {{ p.courseLevel }} · {{ statusLabel(p.status) }} · {{ p.createdAt | date: 'dd/MM/yyyy' }}
+                {{ levelLabel(p.tipoNivel) }} {{ p.courseLevel }} · {{ statusLabel(p.status) }} ·
+                {{ p.createdAt | localDate: 'dd/MM/yyyy' }}
               </span>
             </span>
           </label>

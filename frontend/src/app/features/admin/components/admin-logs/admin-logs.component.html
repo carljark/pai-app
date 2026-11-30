@@ -13,7 +13,7 @@
           <strong class="admin-logs__user">
             {{ log.userId?.name || t().adminUnknownUser }} ({{ log.userId?.email || 'N/A' }})
           </strong>
-          <span class="admin-logs__date">{{ log.createdAt | date: 'short' }}</span>
+          <span class="admin-logs__date">{{ log.createdAt | localDate: 'short' }}</span>
         </div>
 
         <p class="admin-logs__summary">

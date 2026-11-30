@@ -1,11 +1,12 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Project } from '../../features/projects/models/project.model';
+import { LocalDatePipe } from '../../pipes/local-date.pipe';
 
 @Component({
   selector: 'app-duplicate-projects-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [LocalDatePipe, CommonModule],
   templateUrl: './duplicate-projects-modal.component.html',
   styleUrls: ['./duplicate-projects-modal.component.scss'],
 })

@@ -25,7 +25,7 @@
             </span>
           </div>
           <div class="admin-feedback__controls">
-            <span class="admin-feedback__date">{{ fb.createdAt | date: 'short' }}</span>
+            <span class="admin-feedback__date">{{ fb.createdAt | localDate: 'short' }}</span>
             <select
               class="admin-feedback__status"
               [attr.aria-label]="t().adminFeedbackStatusLabel"

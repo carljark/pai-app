@@ -124,7 +124,7 @@
               </span>
               @if (item.createdAt) {
                 <span style="font-size: 0.8rem; color: var(--c-text-muted)">
-                  {{ item.createdAt | date: 'short' }}
+                  {{ item.createdAt | localDate: 'short' }}
                 </span>
               }
               <button

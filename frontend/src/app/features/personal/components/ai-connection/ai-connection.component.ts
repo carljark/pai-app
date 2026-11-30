@@ -1,5 +1,4 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslationService } from '../../../../services/translation.service';
 import { AuthFacade } from '../../../auth/services/auth.facade';
@@ -12,6 +11,7 @@ import {
   mcpClientConfig,
   mcpServerUrl,
 } from '../../utils/mcp-client-config';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 /**
  * Área Personal → Conectar con IA: tokens personales para usar Plappin desde Claude, Gemini u
@@ -20,7 +20,7 @@ import {
 @Component({
   selector: 'app-ai-connection',
   standalone: true,
-  imports: [FormsModule, DatePipe, ConnectedAppsComponent],
+  imports: [LocalDatePipe, FormsModule, ConnectedAppsComponent],
   templateUrl: './ai-connection.component.html',
   styleUrl: './ai-connection.component.scss',
 })

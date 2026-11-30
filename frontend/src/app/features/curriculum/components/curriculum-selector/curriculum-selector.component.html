@@ -64,7 +64,7 @@
                 match.title || match.modules?.join(' + ')
               }}</span>
               <span class="floating-cart__match-meta"
-                >{{ match.status }} · {{ match.createdAt | date: 'short' }}</span
+                >{{ match.status }} · {{ match.createdAt | localDate: 'short' }}</span
               >
             </button>
           </li>

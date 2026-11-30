@@ -1,10 +1,10 @@
 import { Component, computed, inject, input, model, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { ExportableProject } from '../../services/projects-transfer.service';
 import { NivelesService } from '../../../../services/niveles.service';
 import { TranslationService } from '../../../../services/translation.service';
 import { LayoutService } from '../../../../services/layout.service';
 import { fill } from '../../i18n/fill';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -12,7 +12,7 @@ const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, ''
 @Component({
   selector: 'app-export-selection',
   standalone: true,
-  imports: [DatePipe],
+  imports: [LocalDatePipe],
   templateUrl: './export-selection.component.html',
   styleUrl: './export-selection.component.scss',
 })

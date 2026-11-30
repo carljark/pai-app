@@ -137,7 +137,7 @@
                   {{ project.courseLevel ? project.courseLevel + ' ' : ''
                   }}{{ project.tipoNivel | nivelNombre }}
                   &nbsp;·&nbsp;
-                  {{ project.createdAt | date: 'd MMM yyyy, HH:mm' }}
+                  {{ project.createdAt | localDate: 'd MMM yyyy, HH:mm' }}
                 </div>
               </div>
               <svg

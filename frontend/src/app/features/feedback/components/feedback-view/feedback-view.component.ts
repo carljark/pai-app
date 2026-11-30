@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
 import { TranslationService } from '../../../../services/translation.service';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 @Component({
   selector: 'app-feedback-view',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [LocalDatePipe, CommonModule, FormsModule],
   styleUrl: './feedback-view.component.scss',
   templateUrl: './feedback-view.component.html',
 })

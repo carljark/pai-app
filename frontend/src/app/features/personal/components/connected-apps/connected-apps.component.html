@@ -8,10 +8,12 @@
         <li class="connected-apps__item">
           <span class="connected-apps__name">{{ grant.clientName }}</span>
           <span class="connected-apps__meta">
-            {{ trans.t().connectedAppsConnectedOn }} {{ grant.createdAt | date: 'short' }} ·
+            {{ trans.t().connectedAppsConnectedOn }} {{ grant.createdAt | localDate: 'short' }} ·
             {{ trans.t().aiConnectionLastUsed }}:
             {{
-              grant.lastUsedAt ? (grant.lastUsedAt | date: 'short') : trans.t().aiConnectionNever
+              grant.lastUsedAt
+                ? (grant.lastUsedAt | localDate: 'short')
+                : trans.t().aiConnectionNever
             }}
           </span>
           <button

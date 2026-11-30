@@ -103,7 +103,7 @@
                 {{ statusLabel(project.status) }}
               </span>
               <span class="home-project-card__date">{{
-                project.createdAt | date: 'd MMM, HH:mm'
+                project.createdAt | localDate: 'd MMM, HH:mm'
               }}</span>
             </div>
             <p class="home-project-card__modules">

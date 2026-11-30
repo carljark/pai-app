@@ -14,6 +14,7 @@ import {
 import { HistoryTab, Project, normalizeTipoNivel } from '../../../projects/models/project.model';
 import { ProjectTitleComponent } from '../../../projects/components/project-title/project-title.component';
 import { AiConnectionComponent } from '../ai-connection/ai-connection.component';
+import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 
 /** Coincidencia de la búsqueda con título, módulos o estado del proyecto. */
 function matchesSearch(p: Project, q: string): boolean {
@@ -31,6 +32,7 @@ function matchesSearch(p: Project, q: string): boolean {
   selector: 'app-personal-view',
   standalone: true,
   imports: [
+    LocalDatePipe,
     CommonModule,
     FormsModule,
     AppSelectComponent,

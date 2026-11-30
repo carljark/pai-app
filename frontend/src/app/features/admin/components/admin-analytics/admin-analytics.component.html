@@ -65,7 +65,7 @@
                 {{ um.docxExportsCount }}
               </td>
               <td class="admin-analytics__td admin-analytics__td--muted">
-                {{ um.lastActive ? (um.lastActive | date: 'short') : t().adminNoActivity }}
+                {{ um.lastActive ? (um.lastActive | localDate: 'short') : t().adminNoActivity }}
               </td>
             </tr>
           }
@@ -91,7 +91,7 @@
               {{ t().adminBy }} {{ item.userId?.name || t().adminTeacherFallback }}
             </span>
           </div>
-          <span class="admin-analytics__date">{{ item.createdAt | date: 'short' }}</span>
+          <span class="admin-analytics__date">{{ item.createdAt | localDate: 'short' }}</span>
         </div>
       } @empty {
         <div class="admin-analytics__empty">{{ t().adminNoExports }}</div>

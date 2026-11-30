@@ -44,7 +44,9 @@
           <code class="ai-connection__prefix">{{ item.prefix }}…</code>
           <span class="ai-connection__meta">
             {{ trans.t().aiConnectionLastUsed }}:
-            {{ item.lastUsedAt ? (item.lastUsedAt | date: 'short') : trans.t().aiConnectionNever }}
+            {{
+              item.lastUsedAt ? (item.lastUsedAt | localDate: 'short') : trans.t().aiConnectionNever
+            }}
           </span>
           <button type="button" class="btn-danger ai-connection__revoke" (click)="revoke(item._id)">
             {{

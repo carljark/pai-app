@@ -25,7 +25,7 @@
             <span class="admin-solicitudes__dato">· {{ s.centro.municipio }}</span>
           }
           <div class="admin-solicitudes__dato">
-            {{ s.userName }} ({{ s.userEmail }}) · {{ s.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            {{ s.userName }} ({{ s.userEmail }}) · {{ s.createdAt | localDate: 'dd/MM/yyyy HH:mm' }}
             @if (s.centro.web) {
               · <a [href]="s.centro.web" target="_blank" rel="noopener">{{ s.centro.web }}</a>
             }
@@ -58,7 +58,9 @@
               (change)="cambiarEstadoCiclo(s._id, c, $event)"
             >
               @for (e of estadosCiclo; track e) {
-                <option [value]="e" [selected]="e === c.estado">{{ t().solEstadosCiclo[e] }}</option>
+                <option [value]="e" [selected]="e === c.estado">
+                  {{ t().solEstadosCiclo[e] }}
+                </option>
               }
             </select>
             <input

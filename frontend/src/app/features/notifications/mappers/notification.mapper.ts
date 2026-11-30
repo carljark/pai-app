@@ -23,7 +23,7 @@ function buildCompletedMessage(raw: RawNotificationEvent): string {
   const timeMs = raw.generationTimeMs || raw.project?.generationTimeMs;
   const timeNote = timeMs ? ` (tiempo IA: ${(timeMs / 1000).toFixed(1)}s)` : '';
   if (raw.project?.createdAt) {
-    const timeString = new Date(raw.project.createdAt).toLocaleTimeString([], {
+    const timeString = new Date(raw.project.createdAt).toLocaleTimeString('es-ES', {
       hour: '2-digit',
       minute: '2-digit',
     });

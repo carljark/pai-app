@@ -1,14 +1,10 @@
 <section class="projects-transfer" aria-labelledby="projects-transfer-title">
   <h2 id="projects-transfer-title" class="projects-transfer__title">
-    Exportar e importar proyectos
+    {{ t().adminTransferTitle }}
   </h2>
-  <p class="projects-transfer__intro">
-    Exporta a un fichero JSON los proyectos terminados (borradores y publicados) de cualquier
-    usuario: todos o solo los que selecciones. Al importar un fichero, de esta u otra instalación de
-    Plappin, los proyectos se guardan a tu nombre; los que ya tengas importados no se duplican.
-  </p>
+  <p class="projects-transfer__intro">{{ t().adminTransferIntro }}</p>
 
-  <h3 class="projects-transfer__subtitle">Exportar</h3>
+  <h3 class="projects-transfer__subtitle">{{ t().adminExportHeading }}</h3>
   <app-export-selection [projects]="exportable()" [(selectedIds)]="selectedIds" />
 
   <div class="projects-transfer__actions">
@@ -18,7 +14,11 @@
       [disabled]="!selectedIds().length || isExporting() || isImporting()"
       (click)="exportProjects(selectedIds())"
     >
-      {{ isExporting() ? 'Exportando…' : 'Exportar seleccionados (' + selectedIds().length + ')' }}
+      {{
+        isExporting()
+          ? t().adminExporting
+          : fill(t().adminExportSelected, { n: selectedIds().length })
+      }}
     </button>
     <button
       type="button"
@@ -26,17 +26,17 @@
       [disabled]="!exportable().length || isExporting() || isImporting()"
       (click)="exportProjects()"
     >
-      Exportar todos ({{ exportable().length }})
+      {{ fill(t().adminExportAll, { n: exportable().length }) }}
     </button>
   </div>
 
-  <h3 class="projects-transfer__subtitle">Importar</h3>
+  <h3 class="projects-transfer__subtitle">{{ t().adminImportHeading }}</h3>
   <div class="projects-transfer__actions">
     <label
       class="btn-secondary projects-transfer__button projects-transfer__file-label"
       [class.projects-transfer__file-label--disabled]="isImporting()"
     >
-      {{ isImporting() ? 'Importando…' : 'Importar desde fichero' }}
+      {{ isImporting() ? t().adminImporting : t().adminImportFromFile }}
       <input
         type="file"
         accept="application/json,.json"
@@ -49,21 +49,26 @@
 
   @if (progress(); as p) {
     <p class="projects-transfer__progress" role="status">
-      Importando proyectos: {{ p.done }} de {{ p.total }}…
+      {{ fill(t().adminImportProgress, { done: p.done, total: p.total }) }}
     </p>
   }
 
   @if (error()) {
     <p class="projects-transfer__message projects-transfer__message--error" role="alert">
-      {{ error() }}
+      {{ errorText() }}
     </p>
   }
 
   @if (summary(); as s) {
     <div class="projects-transfer__message projects-transfer__message--success" role="status">
       <p class="projects-transfer__summary">
-        Importados a tu nombre: {{ s.imported }} · Ya los tenías: {{ s.skipped }} · Con errores:
-        {{ s.errors.length }}
+        {{
+          fill(t().adminImportSummary, {
+            imported: s.imported,
+            skipped: s.skipped,
+            errors: s.errors.length,
+          })
+        }}
       </p>
       @if (s.errors.length) {
         <ul class="projects-transfer__errors">

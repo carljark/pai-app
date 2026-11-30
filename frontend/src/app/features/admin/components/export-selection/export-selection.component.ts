@@ -2,6 +2,9 @@ import { Component, computed, inject, input, model, signal } from '@angular/core
 import { DatePipe } from '@angular/common';
 import { ExportableProject } from '../../services/projects-transfer.service';
 import { NivelesService } from '../../../../services/niveles.service';
+import { TranslationService } from '../../../../services/translation.service';
+import { LayoutService } from '../../../../services/layout.service';
+import { fill } from '../../i18n/fill';
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -18,6 +21,9 @@ export class ExportSelectionComponent {
   selectedIds = model<string[]>([]);
   query = signal('');
   private niveles = inject(NivelesService);
+  private layout = inject(LayoutService);
+  t = inject(TranslationService).t;
+  readonly fill = fill;
 
   filtered = computed(() => {
     const q = normalize(this.query().trim());
@@ -33,9 +39,15 @@ export class ExportSelectionComponent {
     return visible.length > 0 && visible.every((p) => selected.has(p._id));
   });
 
-  /** Nombre del nivel en castellano (el panel de administración está en castellano). */
+  /** Nombre del nivel en el idioma de la interfaz. */
   levelLabel(tipoNivel?: string): string {
-    return this.niveles.nombreDe(tipoNivel, false);
+    return this.niveles.nombreDe(tipoNivel, this.layout.language() === 'catalan');
+  }
+
+  statusLabel(status?: string): string {
+    if (status === 'borrador') return this.t().statusDraft;
+    if (status === 'publicado') return this.t().statusPublished;
+    return status ?? '';
   }
 
   isSelected(id: string): boolean {

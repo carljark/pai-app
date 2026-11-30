@@ -1,3 +1,4 @@
+import { LayoutService } from '../../../../services/layout.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
@@ -39,6 +40,7 @@ describe('AdminSolicitudesComponent', () => {
   };
 
   beforeEach(async () => {
+    localStorage.removeItem('pai_lang');
     service = {
       todas: signal([SOLICITUD]),
       loadTodas: vi.fn().mockReturnValue(of([SOLICITUD])),
@@ -110,6 +112,25 @@ describe('AdminSolicitudesComponent', () => {
     expect(el.querySelector('.admin-solicitudes__comentario')).toBeNull();
     expect(el.querySelector('a')).toBeNull();
     expect(el.textContent).not.toContain('Maó');
+  });
+
+  it('se muestra en catalán, con el nombre catalán del ciclo y los estados traducidos', () => {
+    service.todas.set([
+      {
+        ...SOLICITUD,
+        ciclos: [
+          { ...SOLICITUD.ciclos[0], nombre_ca: 'Laboratori Clínic i Biomèdic' },
+          SOLICITUD.ciclos[1],
+        ],
+      },
+    ]);
+    TestBed.inject(LayoutService).language.set('catalan');
+    fixture.detectChanges();
+    const texto = el.textContent ?? '';
+    expect(texto).toContain('Sol·licituds de centres');
+    expect(texto).toContain('CFGS Laboratori Clínic i Biomèdic (SAN36)');
+    expect(texto).toContain('Altre: Ciclo raro');
+    expect(texto).toContain('Pendent');
   });
 
   it('muestra un mensaje si no hay solicitudes', () => {

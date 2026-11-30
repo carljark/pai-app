@@ -1,0 +1,110 @@
+@use '../../../../../styles/variables' as variables;
+@use '../admin-panel' as panel;
+
+.admin-logs {
+  @include panel.panel;
+}
+
+.admin-logs__header {
+  @include panel.header;
+}
+
+.admin-logs__title {
+  @include panel.title;
+}
+
+.admin-logs__list {
+  @include panel.list(500px);
+}
+
+.admin-logs__item {
+  @include panel.card;
+  border-left: 5px solid variables.$color-info;
+}
+
+.admin-logs__item-header {
+  display: flex;
+  justify-content: space-between;
+  gap: variables.$spacing-2;
+  margin-bottom: variables.$spacing-2;
+}
+
+.admin-logs__user {
+  color: variables.$color-text-main;
+}
+
+.admin-logs__date {
+  @include panel.muted-small;
+}
+
+.admin-logs__summary {
+  margin: 0 0 variables.$spacing-1;
+}
+
+.admin-logs__action {
+  @include panel.tag;
+  margin-right: variables.$spacing-2;
+  background: variables.$color-border;
+}
+
+.admin-logs__project {
+  color: variables.$color-primary;
+}
+
+.admin-logs__line {
+  margin: variables.$spacing-1 0 0;
+  @include panel.muted-small;
+}
+
+.admin-logs__line--success {
+  color: variables.$color-success;
+}
+
+.admin-logs__line--error {
+  color: variables.$color-danger;
+}
+
+.admin-logs__model {
+  font-family: monospace;
+  color: variables.$color-text-main;
+  background: variables.$color-border;
+  padding: 2px variables.$spacing-1;
+  border-radius: variables.$border-radius-sm;
+}
+
+.admin-logs__provider {
+  margin-left: variables.$spacing-1;
+}
+
+.admin-logs__fallback {
+  @include panel.tag;
+  margin-left: variables.$spacing-1;
+  background: variables.$color-warning-bg;
+  color: variables.$color-warning;
+}
+
+.admin-logs__attempts {
+  margin: variables.$spacing-1 0 0;
+  padding-left: variables.$spacing-6;
+}
+
+.admin-logs__attempt {
+  font-family: monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-logs__cascade {
+  margin: variables.$spacing-1 0 0;
+  padding: variables.$spacing-2;
+  border-radius: variables.$border-radius-sm;
+  background: variables.$color-surface;
+  color: variables.$color-text-muted;
+  font-family: monospace;
+  font-size: variables.$font-size-xs;
+  white-space: pre-wrap;
+}
+
+.admin-logs__empty {
+  @include panel.empty;
+}

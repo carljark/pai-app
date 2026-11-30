@@ -1,0 +1,103 @@
+<section class="admin-analytics" aria-labelledby="admin-analytics-title">
+  <div class="admin-analytics__header">
+    <h2 id="admin-analytics-title" class="admin-analytics__title">
+      {{ t().adminAnalyticsTitle }}
+    </h2>
+    <button type="button" class="btn-secondary" (click)="adminFacade.loadAnalytics()">
+      {{ t().adminRefreshMetrics }}
+    </button>
+  </div>
+
+  @if (adminFacade.analyticsData(); as analytics) {
+    <div class="admin-analytics__cards">
+      <div class="admin-analytics__card">
+        <div class="admin-analytics__value">
+          {{ adminFacade.formatDuration(analytics.summary.totalUsageSeconds) }}
+        </div>
+        <div class="admin-analytics__label">{{ t().adminTotalUsage }}</div>
+      </div>
+      <div class="admin-analytics__card">
+        <div class="admin-analytics__value">{{ analytics.summary.totalSessions }}</div>
+        <div class="admin-analytics__label">{{ t().adminTotalSessions }}</div>
+      </div>
+      <div class="admin-analytics__card">
+        <div class="admin-analytics__value">{{ analytics.summary.totalDocxExports }}</div>
+        <div class="admin-analytics__label">{{ t().adminWordExports }}</div>
+      </div>
+      <div class="admin-analytics__card">
+        <div class="admin-analytics__value">{{ analytics.summary.totalPdfExports }}</div>
+        <div class="admin-analytics__label">{{ t().adminPdfExports }}</div>
+      </div>
+      <div class="admin-analytics__card">
+        <div class="admin-analytics__value">{{ analytics.summary.totalProjectsGenerated }}</div>
+        <div class="admin-analytics__label">{{ t().adminAiProjects }}</div>
+      </div>
+    </div>
+
+    <h3 class="admin-analytics__subtitle">{{ t().adminUserMetricsTitle }}</h3>
+    <div class="admin-analytics__table-wrapper">
+      <table class="admin-analytics__table">
+        <thead>
+          <tr>
+            <th class="admin-analytics__th">{{ t().adminColUser }}</th>
+            <th class="admin-analytics__th">{{ t().adminColRole }}</th>
+            <th class="admin-analytics__th">{{ t().adminColUsage }}</th>
+            <th class="admin-analytics__th">{{ t().adminColSessions }}</th>
+            <th class="admin-analytics__th">{{ t().adminColWordExports }}</th>
+            <th class="admin-analytics__th">{{ t().adminColLastActive }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (um of analytics.userMetrics; track um.userId) {
+            <tr class="admin-analytics__row">
+              <td class="admin-analytics__td">
+                <strong>{{ um.name }}</strong>
+                <div class="admin-analytics__email">{{ um.email }}</div>
+              </td>
+              <td class="admin-analytics__td">
+                <span class="admin-analytics__role">{{ roleLabel(um.role) }}</span>
+              </td>
+              <td class="admin-analytics__td admin-analytics__td--strong">
+                {{ adminFacade.formatDuration(um.totalDurationSeconds) }}
+              </td>
+              <td class="admin-analytics__td">{{ um.sessionCount }}</td>
+              <td class="admin-analytics__td admin-analytics__td--strong">
+                {{ um.docxExportsCount }}
+              </td>
+              <td class="admin-analytics__td admin-analytics__td--muted">
+                {{ um.lastActive ? (um.lastActive | date: 'short') : t().adminNoActivity }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="admin-analytics__subtitle">{{ t().adminExportTimelineTitle }}</h3>
+    <div class="admin-analytics__timeline">
+      @for (item of analytics.exportTimeline; track item._id) {
+        <div class="admin-analytics__export">
+          <div>
+            <span
+              class="admin-analytics__format"
+              [class.admin-analytics__format--pdf]="item.action !== 'EXPORT_DOCX'"
+            >
+              {{ item.action === 'EXPORT_DOCX' ? 'WORD (.docx)' : 'PDF' }}
+            </span>
+            <strong>{{
+              item.projectId?.title || item.details?.projectTitle || t().adminProjectFallback
+            }}</strong>
+            <span class="admin-analytics__author">
+              {{ t().adminBy }} {{ item.userId?.name || t().adminTeacherFallback }}
+            </span>
+          </div>
+          <span class="admin-analytics__date">{{ item.createdAt | date: 'short' }}</span>
+        </div>
+      } @empty {
+        <div class="admin-analytics__empty">{{ t().adminNoExports }}</div>
+      }
+    </div>
+  } @else {
+    <div class="admin-analytics__empty">{{ t().adminLoadingAnalytics }}</div>
+  }
+</section>

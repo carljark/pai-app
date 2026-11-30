@@ -1,0 +1,63 @@
+// Estilos comunes de las secciones del panel de administración (cada componente los aplica a su bloque BEM)
+@use '../../../../styles/variables' as variables;
+
+@mixin panel {
+  background: variables.$color-surface;
+  border-radius: variables.$border-radius-lg;
+  padding: variables.$spacing-8;
+  box-shadow: variables.$shadow-sm;
+  margin-bottom: variables.$spacing-10;
+}
+
+@mixin header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: variables.$spacing-3;
+  margin-bottom: variables.$spacing-4;
+}
+
+@mixin title {
+  margin: 0;
+  color: variables.$color-text-main;
+}
+
+@mixin intro {
+  color: variables.$color-text-muted;
+  font-size: variables.$font-size-sm;
+  max-width: 70ch;
+}
+
+@mixin list($max-height: none) {
+  display: grid;
+  gap: variables.$spacing-4;
+  max-height: $max-height;
+  overflow-y: auto;
+}
+
+@mixin card {
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  padding: variables.$spacing-4;
+  background: variables.$color-surface-alt;
+}
+
+@mixin empty {
+  text-align: center;
+  color: variables.$color-text-light;
+  padding: variables.$spacing-5;
+}
+
+@mixin muted-small {
+  color: variables.$color-text-muted;
+  font-size: variables.$font-size-sm;
+}
+
+@mixin tag {
+  display: inline-block;
+  padding: 2px variables.$spacing-2;
+  border-radius: variables.$border-radius-sm;
+  font-size: variables.$font-size-xs;
+  font-weight: variables.$font-weight-semibold;
+}

@@ -9,6 +9,10 @@ import {
   EstadoCiclo,
   EstadoSolicitud,
 } from '../../../solicitudes/models/solicitud.model';
+import { TranslationService } from '../../../../services/translation.service';
+import { LayoutService } from '../../../../services/layout.service';
+
+type SolicitudesError = 'adminRequestsLoadError' | 'adminRequestsSaveError';
 
 /**
  * Solicitudes de centros para el administrador: estado de cada solicitud y de cada ciclo,
@@ -23,10 +27,12 @@ import {
 })
 export class AdminSolicitudesComponent {
   service = inject(SolicitudesService);
+  t = inject(TranslationService).t;
+  private layout = inject(LayoutService);
 
   readonly estados = ESTADOS_SOLICITUD;
   readonly estadosCiclo = ESTADOS_CICLO;
-  error = signal<string | null>(null);
+  error = signal<SolicitudesError | null>(null);
 
   constructor() {
     this.cargar();
@@ -35,7 +41,7 @@ export class AdminSolicitudesComponent {
   cargar() {
     this.service.loadTodas().subscribe({
       next: () => this.error.set(null),
-      error: () => this.error.set('No se pudieron cargar las solicitudes.'),
+      error: () => this.error.set('adminRequestsLoadError'),
     });
   }
 
@@ -56,15 +62,16 @@ export class AdminSolicitudesComponent {
   }
 
   nombreCiclo(ciclo: CicloSolicitado): string {
-    return ciclo.codigo
-      ? `${ciclo.etapa} ${ciclo.nombre_es} (${ciclo.codigo})`
-      : `Otro: ${ciclo.nombre}`;
+    if (!ciclo.codigo) return `${this.t().adminOtherCycle} ${ciclo.nombre}`;
+    const isCa = this.layout.language() === 'catalan';
+    const nombre = (isCa && ciclo.nombre_ca) || ciclo.nombre_es;
+    return `${ciclo.etapa} ${nombre} (${ciclo.codigo})`;
   }
 
   private guardar(id: string, dto: ActualizarSolicitudDto) {
     this.service.actualizar(id, dto).subscribe({
       next: () => this.error.set(null),
-      error: () => this.error.set('No se pudo guardar el cambio.'),
+      error: () => this.error.set('adminRequestsSaveError'),
     });
   }
 

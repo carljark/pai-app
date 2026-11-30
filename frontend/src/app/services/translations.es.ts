@@ -1,3 +1,5 @@
+import { ADMIN_ES } from '../features/admin/i18n/admin.es';
+
 export const TRANSLATIONS_ES = {
   logout: 'Salir',
   downloadWord: 'Bajar como Word',
@@ -174,10 +176,6 @@ export const TRANSLATIONS_ES = {
   authEmailTaken: 'Este correo electrónico ya está registrado',
   authRegisterSuccess: 'Registro completado. Espera a que un administrador apruebe tu cuenta.',
   authSessionExpired: 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
-  adminDeleteUserTitle: 'Eliminar usuario',
-  adminDeleteUserConfirm:
-    '¿Seguro que quieres eliminar la cuenta de {user}? Perderá el acceso y se cerrará su sesión. Esta acción no se puede deshacer.',
-  adminDeleteUserError: 'No se ha podido eliminar el usuario',
   authAccountDeleted: 'Tu cuenta se ha eliminado. Si crees que es un error, contacta con un administrador.',
 
   // MODALS & NOTIFICATIONS
@@ -463,4 +461,7 @@ export const TRANSLATIONS_ES = {
 
   // SKELETON LOADER
   loadingData: 'Cargando datos...',
+
+  // PANEL DE ADMINISTRACIÓN
+  ...ADMIN_ES,
 };

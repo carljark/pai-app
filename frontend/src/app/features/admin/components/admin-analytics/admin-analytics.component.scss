@@ -1,0 +1,123 @@
+@use '../../../../../styles/variables' as variables;
+@use '../admin-panel' as panel;
+
+.admin-analytics {
+  @include panel.panel;
+}
+
+.admin-analytics__header {
+  @include panel.header;
+}
+
+.admin-analytics__title {
+  @include panel.title;
+}
+
+.admin-analytics__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: variables.$spacing-4;
+  margin-bottom: variables.$spacing-8;
+}
+
+.admin-analytics__card {
+  @include panel.card;
+  text-align: center;
+}
+
+.admin-analytics__value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: variables.$color-primary;
+}
+
+.admin-analytics__label {
+  @include panel.muted-small;
+  font-weight: variables.$font-weight-semibold;
+  margin-top: variables.$spacing-1;
+}
+
+.admin-analytics__subtitle {
+  color: variables.$color-text-main;
+  font-size: variables.$font-size-lg;
+  margin-bottom: variables.$spacing-4;
+}
+
+.admin-analytics__table-wrapper {
+  overflow-x: auto;
+  margin-bottom: variables.$spacing-8;
+}
+
+.admin-analytics__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: variables.$font-size-sm;
+}
+
+.admin-analytics__th {
+  padding: variables.$spacing-3;
+  text-align: left;
+  background: variables.$color-surface-alt;
+  color: variables.$color-text-muted;
+  border-bottom: 2px solid variables.$color-border;
+}
+
+.admin-analytics__row {
+  border-bottom: 1px solid variables.$color-border;
+}
+
+.admin-analytics__td {
+  padding: variables.$spacing-3;
+}
+
+.admin-analytics__td--strong {
+  font-weight: variables.$font-weight-semibold;
+  color: variables.$color-text-main;
+}
+
+.admin-analytics__td--muted,
+.admin-analytics__email,
+.admin-analytics__author,
+.admin-analytics__date {
+  @include panel.muted-small;
+}
+
+.admin-analytics__role {
+  @include panel.tag;
+  text-transform: uppercase;
+  background: variables.$color-border;
+}
+
+.admin-analytics__timeline {
+  @include panel.list(280px);
+  gap: variables.$spacing-2;
+}
+
+.admin-analytics__export {
+  @include panel.card;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: variables.$spacing-3;
+  padding: variables.$spacing-2 variables.$spacing-3;
+}
+
+.admin-analytics__format {
+  @include panel.tag;
+  margin-right: variables.$spacing-2;
+  background: variables.$color-info-bg;
+  color: variables.$color-info;
+}
+
+.admin-analytics__format--pdf {
+  background: variables.$color-danger-bg;
+  color: variables.$color-danger;
+}
+
+.admin-analytics__author {
+  margin-left: variables.$spacing-2;
+}
+
+.admin-analytics__empty {
+  @include panel.empty;
+}

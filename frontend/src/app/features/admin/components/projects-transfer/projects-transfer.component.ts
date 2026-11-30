@@ -11,7 +11,18 @@ import {
   exportFileName,
   mergeSummaries,
   parseTransferFile,
+  TransferFileError,
 } from '../../services/projects-transfer.service';
+import { TranslationService } from '../../../../services/translation.service';
+import { fill } from '../../i18n/fill';
+
+/** Error que se muestra: un error del fichero o uno de las operaciones con el servidor. */
+type TransferError =
+  | TransferFileError
+  | {
+      key: 'adminTransferListError' | 'adminTransferExportError' | 'adminTransferImportInterrupted';
+      value?: undefined;
+    };
 
 /**
  * Exportar proyectos de cualquier usuario (todos o los seleccionados) a un fichero JSON e importar
@@ -26,12 +37,14 @@ import {
 })
 export class ProjectsTransferComponent {
   private transfer = inject(ProjectsTransferService);
+  t = inject(TranslationService).t;
+  readonly fill = fill;
 
   isExporting = signal(false);
   isImporting = signal(false);
   progress = signal<{ done: number; total: number } | null>(null);
   summary = signal<ImportSummary | null>(null);
-  error = signal<string | null>(null);
+  error = signal<TransferError | null>(null);
   exportable = signal<ExportableProject[]>([]);
   selectedIds = signal<string[]>([]);
 
@@ -47,7 +60,7 @@ export class ProjectsTransferComponent {
         const ids = new Set(projects.map((p) => p._id));
         this.selectedIds.update((selected) => selected.filter((id) => ids.has(id)));
       },
-      error: () => this.error.set('No se pudo cargar la lista de proyectos.'),
+      error: () => this.error.set({ key: 'adminTransferListError' }),
     });
   }
 
@@ -61,7 +74,7 @@ export class ProjectsTransferComponent {
         this.isExporting.set(false);
       },
       error: () => {
-        this.error.set('No se pudieron exportar los proyectos.');
+        this.error.set({ key: 'adminTransferExportError' });
         this.isExporting.set(false);
       },
     });
@@ -75,7 +88,7 @@ export class ProjectsTransferComponent {
     this.summary.set(null);
     this.error.set(null);
     const parsed = parseTransferFile(await file.text());
-    if (typeof parsed === 'string') {
+    if ('key' in parsed) {
       this.error.set(parsed);
       return;
     }
@@ -90,9 +103,7 @@ export class ProjectsTransferComponent {
       // Se conserva el resumen de los trozos ya importados, si los hay
       const partial = this.summary();
       if (!partial?.imported && !partial?.skipped) this.summary.set(null);
-      this.error.set(
-        'La importación se interrumpió. Los proyectos ya importados se conservan; puedes volver a importar el fichero.',
-      );
+      this.error.set({ key: 'adminTransferImportInterrupted' });
     } finally {
       this.isImporting.set(false);
       this.progress.set(null);
@@ -111,6 +122,12 @@ export class ProjectsTransferComponent {
       this.summary.update((current) => mergeSummaries(current ?? emptySummary(), result));
       done += chunk.length;
     }
+  }
+
+  /** Texto traducido del error actual. */
+  errorText(): string {
+    const e = this.error();
+    return e ? fill(this.t()[e.key], { n: e.value ?? '' }) : '';
   }
 
   private download(blob: Blob, fileName: string) {

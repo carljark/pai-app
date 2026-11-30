@@ -1,0 +1,73 @@
+@use '../../../../../styles/variables' as variables;
+@use '../admin-panel' as panel;
+
+.admin-users {
+  @include panel.panel;
+}
+
+.admin-users__header {
+  @include panel.header;
+}
+
+.admin-users__title {
+  @include panel.title;
+}
+
+.admin-users__list {
+  @include panel.list;
+}
+
+.admin-users__item {
+  @include panel.card;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: variables.$spacing-3;
+}
+
+.admin-users__name {
+  color: variables.$color-text-main;
+  font-size: variables.$font-size-lg;
+}
+
+.admin-users__meta {
+  @include panel.muted-small;
+  margin: variables.$spacing-1 0 0;
+}
+
+.admin-users__role {
+  font-weight: variables.$font-weight-semibold;
+  text-transform: uppercase;
+}
+
+.admin-users__role--admin {
+  color: variables.$color-danger;
+}
+
+.admin-users__role--teacher {
+  color: variables.$color-success;
+}
+
+.admin-users__role--pending {
+  color: variables.$color-warning;
+}
+
+.admin-users__ai--on {
+  color: variables.$color-success;
+}
+
+.admin-users__ai--off {
+  color: variables.$color-danger;
+}
+
+.admin-users__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: variables.$spacing-2;
+}
+
+.admin-users__action {
+  font-size: variables.$font-size-sm;
+}

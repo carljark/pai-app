@@ -1,0 +1,78 @@
+<section class="admin-feedback" aria-labelledby="admin-feedback-title">
+  <div class="admin-feedback__header">
+    <h2 id="admin-feedback-title" class="admin-feedback__title">
+      {{ t().adminFeedbackTitle }} ({{ pendingCount() }} {{ t().adminFeedbackPending }})
+    </h2>
+    <button type="button" class="btn-secondary" (click)="reload()">
+      {{ t().adminRefreshFeedback }}
+    </button>
+  </div>
+
+  <div class="admin-feedback__list">
+    @for (fb of feedbackService.feedbacks(); track fb._id) {
+      <div class="admin-feedback__item" [class.admin-feedback__item--error]="fb.type === 'error'">
+        <div class="admin-feedback__item-header">
+          <div>
+            <span
+              class="admin-feedback__type"
+              [class.admin-feedback__type--error]="fb.type === 'error'"
+            >
+              {{ fb.type === 'error' ? t().adminFeedbackError : t().adminFeedbackSuggestion }}
+            </span>
+            <strong class="admin-feedback__item-title">{{ fb.title }}</strong>
+            <span class="admin-feedback__author">
+              {{ t().adminBy }} {{ fb.userName }} ({{ fb.userEmail }})
+            </span>
+          </div>
+          <div class="admin-feedback__controls">
+            <span class="admin-feedback__date">{{ fb.createdAt | date: 'short' }}</span>
+            <select
+              class="admin-feedback__status"
+              [attr.aria-label]="t().adminFeedbackStatusLabel"
+              (change)="updateStatus(fb._id!, $event)"
+            >
+              @for (s of statuses; track s) {
+                <option [value]="s" [selected]="s === fb.status">
+                  {{ t().adminFeedbackStatuses[s] }}
+                </option>
+              }
+            </select>
+            <button
+              type="button"
+              class="admin-feedback__delete"
+              [title]="t().adminDelete"
+              [attr.aria-label]="t().adminDelete"
+              (click)="deleteFeedback(fb._id!)"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M3 6h18" />
+                <path
+                  d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="admin-feedback__description">{{ fb.description }}</p>
+
+        <input
+          type="text"
+          class="admin-feedback__notes"
+          [placeholder]="t().adminNotesPlaceholder"
+          [value]="fb.adminNotes || ''"
+          (blur)="saveAdminNotes(fb._id!, $event)"
+        />
+      </div>
+    } @empty {
+      <div class="admin-feedback__empty">{{ t().adminNoFeedback }}</div>
+    }
+  </div>
+</section>

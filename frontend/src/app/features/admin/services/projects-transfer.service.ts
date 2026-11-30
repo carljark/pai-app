@@ -45,19 +45,28 @@ export const mergeSummaries = (a: ImportSummary, b: ImportSummary): ImportSummar
   errors: [...a.errors, ...b.errors],
 });
 
-/** Exportación válida, o un mensaje de error para mostrar. */
-export const parseTransferFile = (text: string): ProjectsTransferFile | string => {
+/** Error al leer un fichero de exportación: clave del texto traducido y, si hace falta, su valor. */
+export interface TransferFileError {
+  key:
+    | 'adminTransferInvalidJson'
+    | 'adminTransferNotPlappin'
+    | 'adminTransferBadVersion'
+    | 'adminTransferNoProjects';
+  value?: string | number;
+}
+
+/** Exportación válida, o el error que hay que mostrar. */
+export const parseTransferFile = (text: string): ProjectsTransferFile | TransferFileError => {
   let data: Partial<ProjectsTransferFile> | null;
   try {
     data = JSON.parse(text);
   } catch {
-    return 'El fichero no es un JSON válido.';
+    return { key: 'adminTransferInvalidJson' };
   }
-  if (data?.format !== TRANSFER_FORMAT)
-    return 'El fichero no es una exportación de proyectos de Plappin.';
+  if (data?.format !== TRANSFER_FORMAT) return { key: 'adminTransferNotPlappin' };
   if (data.version !== TRANSFER_VERSION)
-    return `Versión de exportación no compatible (${data.version}).`;
-  if (!Array.isArray(data.projects)) return 'La exportación no contiene una lista de proyectos.';
+    return { key: 'adminTransferBadVersion', value: String(data.version) };
+  if (!Array.isArray(data.projects)) return { key: 'adminTransferNoProjects' };
   return data as ProjectsTransferFile;
 };
 

@@ -79,12 +79,15 @@ describe('utilidades de exportación', () => {
   });
 
   it('parseTransferFile debería explicar por qué rechaza un fichero', () => {
-    expect(parseTransferFile('{ roto')).toBe('El fichero no es un JSON válido.');
-    expect(parseTransferFile('null')).toContain('no es una exportación');
-    expect(parseTransferFile(JSON.stringify({ ...valid, version: 9 }))).toContain('(9)');
-    expect(parseTransferFile(JSON.stringify({ ...valid, projects: {} }))).toContain(
-      'lista de proyectos',
-    );
+    expect(parseTransferFile('{ roto')).toEqual({ key: 'adminTransferInvalidJson' });
+    expect(parseTransferFile('null')).toEqual({ key: 'adminTransferNotPlappin' });
+    expect(parseTransferFile(JSON.stringify({ ...valid, version: 9 }))).toEqual({
+      key: 'adminTransferBadVersion',
+      value: '9',
+    });
+    expect(parseTransferFile(JSON.stringify({ ...valid, projects: {} }))).toEqual({
+      key: 'adminTransferNoProjects',
+    });
   });
 
   it('chunkProjects debería agrupar por tamaño sin partir proyectos', () => {

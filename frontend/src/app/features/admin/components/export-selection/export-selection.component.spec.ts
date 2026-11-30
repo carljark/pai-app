@@ -1,3 +1,4 @@
+import { LayoutService } from '../../../../services/layout.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -44,6 +45,7 @@ describe('ExportSelectionComponent', () => {
   };
 
   beforeEach(async () => {
+    localStorage.removeItem('pai_lang');
     await TestBed.configureTestingModule({
       imports: [ExportSelectionComponent],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -60,7 +62,7 @@ describe('ExportSelectionComponent', () => {
     expect(items).toHaveLength(3);
     expect(items[0]!.textContent).toContain('Peinados de fiesta');
     expect(items[0]!.textContent).toContain('Eva Martínez · CFGM Peluquería');
-    expect(items[0]!.textContent).toContain('2º · borrador · 01/10/2026');
+    expect(items[0]!.textContent).toContain('2º · Borrador · 01/10/2026');
     expect(items[1]!.textContent).toContain('carlos@test.com · DESCONOCIDO');
     expect(items[2]!.textContent).toContain('Sin autor');
   });
@@ -107,6 +109,18 @@ describe('ExportSelectionComponent', () => {
     fixture.detectChanges();
     expect(el().textContent).toContain('No hay proyectos para exportar.');
     expect(component.allFilteredSelected()).toBe(false);
+  });
+
+  it('se muestra en catalán con el nivel y el estado traducidos', () => {
+    TestBed.inject(LayoutService).language.set('catalan');
+    fixture.detectChanges();
+    const items = el().querySelectorAll('.export-selection__item');
+    expect(items[0]!.textContent).toContain('Esborrany');
+    expect(items[2]!.textContent).toContain('Sense autor');
+    expect(el().textContent).toContain('Seleccionar tots els visibles');
+    expect(component.statusLabel('publicado')).toBe('Publicat');
+    expect(component.statusLabel('otro')).toBe('otro');
+    expect(component.statusLabel(undefined)).toBe('');
   });
 
   it('levelLabel debería devolver el nombre del catálogo o el valor original', () => {

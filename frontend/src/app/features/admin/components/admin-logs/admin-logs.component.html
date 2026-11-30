@@ -1,0 +1,77 @@
+<section class="admin-logs" aria-labelledby="admin-logs-title">
+  <div class="admin-logs__header">
+    <h2 id="admin-logs-title" class="admin-logs__title">{{ t().adminLogsTitle }}</h2>
+    <button type="button" class="btn-secondary" (click)="adminFacade.loadLogs()">
+      {{ t().adminRefreshLogs }}
+    </button>
+  </div>
+
+  <div class="admin-logs__list">
+    @for (log of adminFacade.logs(); track log._id) {
+      <div class="admin-logs__item">
+        <div class="admin-logs__item-header">
+          <strong class="admin-logs__user">
+            {{ log.userId?.name || t().adminUnknownUser }} ({{ log.userId?.email || 'N/A' }})
+          </strong>
+          <span class="admin-logs__date">{{ log.createdAt | date: 'short' }}</span>
+        </div>
+
+        <p class="admin-logs__summary">
+          <span class="admin-logs__action">{{ log.action }}</span>
+          @if (log.projectId?.title || log.details?.title; as title) {
+            <strong class="admin-logs__project">{{ title }}</strong>
+          }
+        </p>
+
+        @if (getLogGenerationTime(log); as ms) {
+          <p class="admin-logs__line admin-logs__line--success">
+            {{ t().adminGenerationTime }} <strong>{{ (ms / 1000).toFixed(1) }}s</strong>
+          </p>
+        }
+        @if (getLogModel(log) || getLogProviderLabel(log)) {
+          <p class="admin-logs__line">
+            {{ t().adminAiModel }}
+            @if (getLogModel(log); as model) {
+              <strong class="admin-logs__model">{{ model }}</strong>
+            }
+            @if (getLogProviderLabel(log); as provider) {
+              <span class="admin-logs__provider">({{ provider }})</span>
+            }
+            @if (log.details?.fallbackUsed) {
+              <span class="admin-logs__fallback">Fallback</span>
+            }
+          </p>
+        }
+        @if (getLogPromptSize(log); as size) {
+          <p class="admin-logs__line">{{ t().adminPromptSize }} {{ size }}</p>
+        }
+        @if (log.details?.error) {
+          <p class="admin-logs__line admin-logs__line--error">
+            {{ t().adminLogError }} {{ log.details.error }}
+          </p>
+        }
+        @if (getLogAttemptErrors(log).length > 0) {
+          <div class="admin-logs__line admin-logs__line--error">
+            <strong>{{ t().adminRetryErrors }}</strong>
+            <ul class="admin-logs__attempts">
+              @for (attemptError of getLogAttemptErrors(log); track $index) {
+                <li class="admin-logs__attempt">{{ attemptError }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (
+          log.projectId?.status === 'error' &&
+          (log.details?.errorCascadeLog || log.projectId?.errorCascadeLog)
+        ) {
+          <p class="admin-logs__cascade">
+            {{ t().adminTriedModels }}
+            {{ log.details?.errorCascadeLog || log.projectId?.errorCascadeLog }}
+          </p>
+        }
+      </div>
+    } @empty {
+      <div class="admin-logs__empty">{{ t().adminNoLogs }}</div>
+    }
+  </div>
+</section>

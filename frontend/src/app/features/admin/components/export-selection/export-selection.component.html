@@ -1,11 +1,13 @@
 <div class="export-selection">
   <div class="export-selection__toolbar">
-    <label class="export-selection__search-label" for="export-selection-search">Buscar</label>
+    <label class="export-selection__search-label" for="export-selection-search">{{
+      t().adminSearch
+    }}</label>
     <input
       id="export-selection-search"
       type="search"
       class="export-selection__search"
-      placeholder="Título, nombre o email del autor"
+      [placeholder]="t().adminSearchPlaceholder"
       [value]="query()"
       (input)="onSearch($event)"
     />
@@ -17,9 +19,11 @@
         [disabled]="!filtered().length"
         (change)="toggleAllFiltered()"
       />
-      Seleccionar todos los visibles
+      {{ t().adminSelectAllVisible }}
     </label>
-    <span class="export-selection__count">{{ selectedIds().length }} seleccionados</span>
+    <span class="export-selection__count">{{
+      fill(t().adminSelectedCount, { n: selectedIds().length })
+    }}</span>
   </div>
 
   @if (filtered().length) {
@@ -36,8 +40,8 @@
             <span class="export-selection__text">
               <span class="export-selection__title">{{ p.title }}</span>
               <span class="export-selection__meta">
-                {{ p.owner?.name || p.owner?.email || 'Sin autor' }} · {{ levelLabel(p.tipoNivel) }}
-                {{ p.courseLevel }} · {{ p.status }} · {{ p.createdAt | date: 'dd/MM/yyyy' }}
+                {{ p.owner?.name || p.owner?.email || t().adminNoAuthor }} ·
+                {{ levelLabel(p.tipoNivel) }} {{ p.courseLevel }} · {{ statusLabel(p.status) }} · {{ p.createdAt | date: 'dd/MM/yyyy' }}
               </span>
             </span>
           </label>
@@ -46,11 +50,7 @@
     </ul>
   } @else {
     <p class="export-selection__empty">
-      {{
-        projects().length
-          ? 'Ningún proyecto coincide con la búsqueda.'
-          : 'No hay proyectos para exportar.'
-      }}
+      {{ projects().length ? t().adminNoMatches : t().adminNothingToExport }}
     </p>
   }
 </div>

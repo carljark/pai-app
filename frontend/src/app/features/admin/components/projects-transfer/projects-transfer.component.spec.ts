@@ -1,3 +1,4 @@
+import { LayoutService } from '../../../../services/layout.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -54,6 +55,7 @@ describe('ProjectsTransferComponent', () => {
     fixture.nativeElement.querySelector(selector) as HTMLButtonElement;
 
   beforeEach(async () => {
+    localStorage.removeItem('pai_lang');
     transfer = {
       listExportable: vi.fn(() =>
         of([exportable('a', 'Proyecto A'), exportable('b', 'Proyecto B')]),
@@ -216,6 +218,16 @@ describe('ProjectsTransferComponent', () => {
     transfer.importChunk.mockReturnValue(throwError(() => new Error('500')));
     await selectFile(fixture, transferFile([{}]));
     expect(component.summary()).toBeNull();
-    expect(component.error()).toContain('se interrumpió');
+    expect(component.errorText()).toContain('se interrumpió');
+  });
+
+  it('muestra los textos y errores en catalán', async () => {
+    TestBed.inject(LayoutService).language.set('catalan');
+    fixture.detectChanges();
+    expect(text()).toContain('Exportar i importar projectes');
+    expect(text()).toContain('Exportar-los tots (2)');
+    component.error.set({ key: 'adminTransferBadVersion', value: '9' });
+    fixture.detectChanges();
+    expect(text()).toContain("Versió d'exportació no compatible (9).");
   });
 });

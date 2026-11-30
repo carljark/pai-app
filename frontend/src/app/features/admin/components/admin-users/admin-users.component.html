@@ -1,0 +1,67 @@
+<section class="admin-users" aria-labelledby="admin-users-title">
+  <div class="admin-users__header">
+    <h2 id="admin-users-title" class="admin-users__title">{{ t().adminUsersTitle }}</h2>
+    <button type="button" class="btn-secondary" (click)="adminFacade.loadUsers()">
+      {{ t().adminRefreshList }}
+    </button>
+  </div>
+
+  <div class="admin-users__list">
+    @for (u of adminFacade.users(); track u._id) {
+      <div class="admin-users__item">
+        <div>
+          <strong class="admin-users__name">{{ u.name }}</strong> ({{ u.email }})
+          <p class="admin-users__meta">
+            {{ t().adminCurrentRole }}
+            <span class="admin-users__role" [class]="'admin-users__role--' + u.role">
+              {{ roleLabel(u.role) }}
+            </span>
+            | {{ t().adminAiPermission }}
+            <strong [class]="u.canUseAi ? 'admin-users__ai--on' : 'admin-users__ai--off'">
+              {{ u.canUseAi ? t().adminYes : t().adminNo }}
+            </strong>
+            | {{ t().adminRegisteredOn }} {{ u.createdAt | date: 'shortDate' }}
+          </p>
+        </div>
+
+        <div class="admin-users__actions">
+          @if (u.role === 'pending') {
+            <button
+              type="button"
+              class="btn-primary admin-users__action"
+              (click)="changeRole(u._id, 'teacher')"
+            >
+              {{ t().adminApproveTeacher }}
+            </button>
+          } @else if (u.role === 'teacher') {
+            <button
+              type="button"
+              class="btn-secondary admin-users__action"
+              (click)="changeRole(u._id, 'admin')"
+            >
+              {{ t().adminMakeAdmin }}
+            </button>
+          } @else if (u.role === 'admin') {
+            <button
+              type="button"
+              class="btn-secondary admin-users__action"
+              (click)="changeRole(u._id, 'teacher')"
+            >
+              {{ t().adminMakeTeacher }}
+            </button>
+          }
+          <button
+            type="button"
+            class="btn-secondary admin-users__action"
+            (click)="toggleAiAccess(u._id, u.canUseAi)"
+          >
+            {{ u.canUseAi ? t().adminDisableAi : t().adminEnableAi }}
+          </button>
+          <button type="button" class="btn-danger admin-users__action" (click)="deleteUser(u)">
+            {{ t().adminDelete }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</section>

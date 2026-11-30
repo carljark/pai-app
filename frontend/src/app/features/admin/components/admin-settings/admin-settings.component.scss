@@ -1,0 +1,22 @@
+@use '../admin-panel' as panel;
+
+.admin-settings {
+  @include panel.panel;
+}
+
+.admin-settings__title {
+  @include panel.title;
+}
+
+.admin-settings__intro {
+  @include panel.intro;
+}
+
+.admin-settings__form {
+  max-width: 600px;
+}
+
+.admin-settings__textarea {
+  font-family: inherit;
+  resize: vertical;
+}

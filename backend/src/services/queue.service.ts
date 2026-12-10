@@ -84,13 +84,23 @@ async function handleProjectSuccess(
   await notifyProjectSuccess(project, generationTimeMs);
 }
 
+/**
+ * `errorCascadeLog` es un String en el esquema: la cascada (array) se guarda como texto,
+ * una línea por intento. Asignar el array directamente hacía fallar el `save()` y el
+ * proyecto se quedaba para siempre en «generando».
+ */
+function formatCascadeLog(error: any): string {
+  if (Array.isArray(error?.cascadeLog)) return error.cascadeLog.join('\n');
+  return error?.cascadeLog || JSON.stringify(error);
+}
+
 async function saveProjectError(project: any, error: any, generationTimeMs: number) {
   console.error(`[Queue/AI] Error al generar proyecto "${project.title}" (${project._id}) tras ${generationTimeMs}ms:`, error);
   project.status = 'error';
   project.phase = undefined;
   project.generationTimeMs = generationTimeMs;
   project.errorDetail = error?.message || error?.toString();
-  project.errorCascadeLog = error?.cascadeLog || JSON.stringify(error);
+  project.errorCascadeLog = formatCascadeLog(error);
   project.updatedAt = new Date();
   await project.save();
 

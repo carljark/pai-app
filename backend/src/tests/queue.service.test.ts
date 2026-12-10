@@ -144,6 +144,10 @@ describe('Queue Service', () => {
 
     expect(mockProject.status).toBe('error');
     expect((mockProject as any).errorDetail).toBe('AI failed');
+    // El esquema guarda la cascada como String: un array hacía fallar el save() real
+    expect((mockProject as any).errorCascadeLog).toBe('gemini-3.8-flash: HTTP 503\ngemini-3.7-flash: HTTP 503');
+    const asDocument = new Project({ title: 'x', errorCascadeLog: (mockProject as any).errorCascadeLog });
+    expect(asDocument.validateSync()?.errors?.['errorCascadeLog']).toBeUndefined();
     expect((mockProject as any).generationTimeMs).toBeDefined();
     expect((mockProject as any).generationTimeMs).toBeGreaterThanOrEqual(0);
     expect(mockProject.save).toHaveBeenCalled();

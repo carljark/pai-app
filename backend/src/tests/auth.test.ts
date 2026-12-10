@@ -110,4 +110,24 @@ describe('Auth Endpoints', () => {
     expect(resNoAi.status).toBe(403);
     expect(resNoAi.body.error).toContain('No tienes permisos');
   });
+
+  it('Normaliza el email: mayúsculas y espacios no impiden entrar', async () => {
+    await request(app).post('/api/auth/register').send({ email: ' Tutora@Master.ES ', password: 'clave123', name: 'Tutora' });
+    expect(await User.findOne({ email: 'tutora@master.es' })).not.toBeNull();
+
+    const res = await request(app).post('/api/auth/login').send({ email: 'TUTORA@master.es  ', password: 'clave123' });
+    expect(res.status).toBe(200);
+    expect(res.body.user.email).toBe('tutora@master.es');
+
+    const dup = await request(app).post('/api/auth/register').send({ email: 'tutora@MASTER.es', password: 'x', name: 'B' });
+    expect(dup.status).toBe(400);
+  });
+
+  it('Registra en el log el motivo del login fallido sin exponer el email', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await request(app).post('/api/auth/login').send({ email: 'alguien@centro.org', password: 'x' });
+    await request(app).post('/api/auth/login').send({ password: 'x' });
+    expect(warn).toHaveBeenCalledWith('[Auth] Login fallido (usuario inexistente): al***@centro.org');
+    warn.mockRestore();
+  });
 });

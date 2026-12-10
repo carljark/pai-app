@@ -3,9 +3,17 @@ import bcrypt from 'bcryptjs';
 import { User } from '../models/User';
 import { signSessionToken } from '../middlewares/session-token';
 
+/** Los emails se guardan y se buscan en minúsculas y sin espacios (móviles y autocompletado). */
+export const normalizeEmail = (email: unknown): string =>
+  typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+/** Oculta el email en los logs: «an***@dominio.org». */
+const maskEmail = (email: string): string => email.replace(/^(.{0,2})[^@]*/, '$1***');
+
 export const register = async (req: Request, res: Response) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
+    const email = normalizeEmail(req.body.email);
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ error: 'El email ya está registrado' });
@@ -20,27 +28,28 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
+const rejectLogin = (res: Response, email: string, reason: string) => {
+  console.warn(`[Auth] Login fallido (${reason}): ${maskEmail(email)}`);
+  return res.status(400).json({ error: 'Credenciales inválidas' });
+};
+
 export const login = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const email = normalizeEmail(req.body.email);
     const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({ error: 'Credenciales inválidas' });
-    }
-    const validPassword = await bcrypt.compare(password, user.password);
-    if (!validPassword) {
-      return res.status(400).json({ error: 'Credenciales inválidas' });
-    }
+    if (!user) return rejectLogin(res, email, 'usuario inexistente');
+    const validPassword = await bcrypt.compare(req.body.password ?? '', user.password);
+    if (!validPassword) return rejectLogin(res, email, 'contraseña incorrecta');
     const token = signSessionToken(user);
-    return res.json({ 
-      token, 
-      user: { 
-        _id: user._id, 
-        name: user.name, 
-        email: user.email, 
-        role: user.role, 
-        canUseAi: user.canUseAi !== false 
-      } 
+    return res.json({
+      token,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        canUseAi: user.canUseAi !== false
+      }
     });
   } catch (err) {
     return res.status(500).json({ error: 'Error al iniciar sesión' });

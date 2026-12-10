@@ -34,6 +34,7 @@ El 10-12-2026 se detectaron dos problemas en producción:
 - El proyecto atascado no se corrige a mano: al reiniciar, el backend devuelve los proyectos `generando` a `en_cola` y los reintenta. Con la clave de OpenRouter aún inválida, ahora terminará en `error` (visible y reintentable) en lugar de quedarse colgado.
 - El mensaje al usuario sigue siendo genérico («Credenciales inválidas») para no revelar qué emails existen; el motivo concreto solo aparece en el log del servidor.
 
-## Pendiente (fuera del código)
+## Resultado tras el despliegue
 
-- Generar una clave nueva de OpenRouter y actualizar `OPENROUTER_API_KEY` en el `.env` de producción (`~/pai-app/.env`), y reiniciar el backend.
+- Tras el reinicio del despliegue, el proyecto atascado volvió a la cola y OpenRouter ya respondía con la misma clave: el `401 User not found` fue un fallo transitorio de OpenRouter, no una clave revocada.
+- La tarea 268 hace que, cuando una clave sí se rechace, la notificación lo explique.

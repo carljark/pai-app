@@ -17,6 +17,10 @@ El ajuste afecta al razonamiento interno del modelo; la aplicación sigue mostra
   - El frontend solo muestra los proveedores del catálogo y cambia la selección si la actual no está disponible.
   - **Para reactivarlo**: `GEMINI_ENABLED=true` en el `.env` (raíz en producción) y `docker compose -f docker-compose.prod.yml up -d` para recrear el backend. Los dos `docker-compose` pasan la variable con valor por defecto `false`. No hay que tocar código.
 - **Cascada de modelos en OpenRouter** (`OPENROUTER_MODEL_CASCADE`, en el orden del catálogo): `deepseek/deepseek-v4.1-flash` (por defecto) → `openai/gpt-6-luna` → modelos gratuitos. Si un modelo devuelve error o agota el tiempo, `generateOpenRouterContent` intenta el siguiente. `cascadeLog` registra cada intento y `requestedModel` indica el modelo que respondió.
+- **Clave de API no válida** (`backend/src/services/ai-key-error.ts`, tarea 268). Se considera clave no válida un HTTP 401, una clave ausente o un mensaje de clave inválida del proveedor. El 403 no, porque en OpenRouter es un bloqueo de moderación.
+  - La cascada de ese proveedor se corta en el primer modelo, porque los demás fallarían igual.
+  - Si fallan todos los proveedores, el error final indica qué clave falla («La clave de API de OpenRouter no es válida o ha caducado…»). Ese texto llega a la notificación de error del proyecto.
+  - Antecedente: el 10-12-2026, OpenRouter respondió `401 User not found` durante un rato con una clave válida.
 - **Peticiones sin razonamiento** (`generateAiContentWithFallback(..., { reasoning: false })`, usado en las traducciones):
   - a los modelos con soporte confirmado (DeepSeek, GPT-6 Luna, Inkling: parámetro `reasoning` en `supported_parameters`) se envía `reasoning: { enabled: false }`; en Gemini se omite `thinking_level`;
   - **motivo**: DeepSeek V4.1 Flash razona por defecto aunque no se le envíe `reasoning_effort`. Medido con una sección de 6000 caracteres: 169 s y 9477 tokens de razonamiento frente a 34 s y 0 tokens con el razonamiento desactivado (coste 0,0046 $ frente a 0,0008 $);

@@ -1,3 +1,4 @@
+import { allProvidersFailedMessage, isInvalidApiKeyError, markInvalidApiKey, type AiProviderName } from './ai-key-error';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -245,6 +246,8 @@ export const generateGeminiContent = async (
       const errorMsg = err.status ? `HTTP ${err.status}` : (err.message || 'error');
       cascadeLog.push(`${modelName}: ${errorMsg}`);
       console.warn(`[Gemini] Fallo con modelo ${modelName}:`, err.message || err);
+      // Con la clave rechazada fallarían todos los modelos igual
+      if (isInvalidApiKeyError(err)) break;
     }
   }
 
@@ -254,6 +257,7 @@ export const generateGeminiContent = async (
   const error = lastError instanceof Error
     ? lastError
     : new Error(String(lastError || 'Fallaron todos los modelos de Gemini'));
+  if (isInvalidApiKeyError(error)) markInvalidApiKey(error, 'gemini');
   throw Object.assign(error, { cascadeLog });
 };
 
@@ -274,7 +278,8 @@ const requestOpenRouterApi = async (apiKey: string, payload: any, timeoutMs = 1_
 const parseOpenRouterResponse = async (response: Response, fallbackModel: string): Promise<SingleAiResult> => {
   if (!response.ok) {
     const errorBody = await response.text();
-    throw new Error(`Error en OpenRouter (${response.status}): ${errorBody}`);
+    const error = new Error(`Error en OpenRouter (${response.status}): ${errorBody}`);
+    throw response.status === 401 ? markInvalidApiKey(error, 'openrouter') : error;
   }
   const data: any = await response.json();
   const text = data.choices?.[0]?.message?.content;
@@ -289,7 +294,7 @@ export const generateOpenRouterContent = async (
   reasoning = true
 ): Promise<SingleAiResult> => {
   const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) throw new Error('OPENROUTER_API_KEY no está configurada');
+  if (!apiKey) throw markInvalidApiKey(new Error('OPENROUTER_API_KEY no está configurada'), 'openrouter');
 
   const messages = [
     { role: 'system', content: systemInstruction },
@@ -310,6 +315,8 @@ export const generateOpenRouterContent = async (
       lastError = err;
       cascadeLog.push(`${candidate}: ${err.status ? `HTTP ${err.status}` : (err.message || 'error')}`);
       console.warn(`[OpenRouter] Fallo con modelo ${candidate}:`, err.message || err);
+      // Con la clave rechazada fallarían todos los modelos igual
+      if (isInvalidApiKeyError(err)) break;
     }
   }
   if (lastError?.name === 'TimeoutError' || lastError?.name === 'AbortError') {
@@ -396,6 +403,7 @@ export const generateAiContentWithFallback = async (
 
   let lastError: any = null;
   let fullCascadeLog: string[] = [];
+  const invalidKeyProviders: AiProviderName[] = [];
   for (let i = 0; i < order.length; i++) {
     const provider = order[i]!;
     try {
@@ -407,6 +415,7 @@ export const generateAiContentWithFallback = async (
       return result;
     } catch (err: any) {
       lastError = err;
+      if (isInvalidApiKeyError(err)) invalidKeyProviders.push(provider);
       // Acumular el cascadeLog del error (si existe)
       if (err.cascadeLog) {
         fullCascadeLog = [...fullCascadeLog, ...err.cascadeLog];
@@ -421,7 +430,7 @@ export const generateAiContentWithFallback = async (
     }
   }
   // Si llegamos aquí, todos fallaron
-  const error = new Error(`Fallaron todos los proveedores de IA. Último error: ${lastError?.message || lastError}`);
-  Object.assign(error, { cascadeLog: fullCascadeLog });
+  const error = new Error(allProvidersFailedMessage(lastError, invalidKeyProviders));
+  Object.assign(error, { cascadeLog: fullCascadeLog, ...(invalidKeyProviders.length ? { invalidApiKey: invalidKeyProviders[0] } : {}) });
   throw error;
 };

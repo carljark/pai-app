@@ -142,6 +142,27 @@ describe('AI Service', () => {
     vi.stubGlobal('fetch', mockFetch);
 
     await expect(generateOpenRouterContent('p', 'i')).rejects.toThrow('Error en OpenRouter (401)');
+    // Con la clave rechazada no se prueba el resto de modelos de la cascada
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('una clave de OpenRouter inválida llega explicada en el error final', async () => {
+    process.env.OPENROUTER_API_KEY = 'clave_revocada';
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      text: async () => '{"error":{"message":"User not found.","code":401}}'
+    });
+    vi.stubGlobal('fetch', mockFetch);
+    const previousGemini = process.env.GEMINI_ENABLED;
+    process.env.GEMINI_ENABLED = 'false'; // como en producción: sin respaldo de Gemini
+
+    const error: any = await generateAiContentWithFallback('p', 'i', 'openrouter').catch(e => e);
+    if (previousGemini === undefined) delete process.env.GEMINI_ENABLED;
+    else process.env.GEMINI_ENABLED = previousGemini;
+    expect(error.message).toContain('La clave de API de OpenRouter no es válida o ha caducado');
+    expect(error.invalidApiKey).toBe('openrouter');
+    expect(error.cascadeLog).toHaveLength(1);
   });
 
   it('generateOpenRouterContent debería manejar respuesta vacía o sin content', async () => {

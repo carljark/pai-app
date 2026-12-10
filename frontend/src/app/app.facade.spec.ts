@@ -676,16 +676,21 @@ describe('AppFacade', () => {
       facade = TestBed.inject(AppFacade);
     });
 
+    it('muestra y cierra el toast de la aplicación', () => {
+      facade.showToast('Hola');
+      expect(facade.queueToastMessage()).toBe('Hola');
+      facade.dismissQueueToast();
+      expect(facade.queueToastMessage()).toBeNull();
+    });
+
     it('should clone in the interface language, reload the history and show a toast', () => {
       projectsFacadeMock.cloneProject.mockReturnValue(of(asProject({ _id: 'copia' })));
       layoutServiceMock.language.set('catalan');
-      const toastSpy = vi.spyOn(facade, 'showToast').mockImplementation(() => {});
-
       facade.cloneProject(asProject({ _id: 'orig' }));
 
       expect(projectsFacadeMock.cloneProject).toHaveBeenCalledWith('orig', 'catalan');
       expect(projectsFacadeMock.loadHistory).toHaveBeenCalled();
-      expect(toastSpy).toHaveBeenCalledWith(TRANSLATIONS_ES.toastProjectCloned);
+      expect(facade.queueToastMessage()).toBe(TRANSLATIONS_ES.toastProjectCloned);
     });
 
     it('should show the server error, or the generic one, when cloning fails', () => {

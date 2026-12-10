@@ -1,4 +1,5 @@
 import { ADMIN_CA } from '../features/admin/i18n/admin.ca';
+import { NOTIFICATIONS_CA } from '../features/notifications/i18n/notifications.ca';
 
 export const TRANSLATIONS_CA = {
   logout: 'Sortir',
@@ -463,4 +464,6 @@ export const TRANSLATIONS_CA = {
 
   // PANEL DE ADMINISTRACIÓN
   ...ADMIN_CA,
+  // NOTIFICACIONES DE GENERACIÓN
+  ...NOTIFICATIONS_CA,
 };

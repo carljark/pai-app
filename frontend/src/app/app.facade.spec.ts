@@ -180,7 +180,8 @@ describe('AppFacade', () => {
     TestBed.flushEffects();
 
     expect(projectsFacadeMock.loadHistory).toHaveBeenCalled();
-    expect(facade.errorMessage()).toBe('some error');
+    expect(facade.errorTitle()).toBe(TRANSLATIONS_ES.notifGenerationErrorTitle);
+    expect(facade.errorMessage()).toBe(`${TRANSLATIONS_ES.notifGenerationErrorIntro}\nsome error`);
     expect(facade.showErrorModal()).toBe(true);
   });
 
@@ -206,7 +207,11 @@ describe('AppFacade', () => {
     notificationsFacadeMock.notifications.set([
       { projectId: 'c1', status: 'borrador', generationTimeMs: 1000 },
     ]);
-    notificationsFacadeMock.latestNotification.set({ type: 'COMPLETED', message: 'done' });
+    notificationsFacadeMock.latestNotification.set({
+      type: 'COMPLETED',
+      message: 'done',
+      generationTimeMs: 1500,
+    });
     TestBed.flushEffects();
 
     expect(projectsFacadeMock.loadHistory).toHaveBeenCalled();
@@ -214,7 +219,9 @@ describe('AppFacade', () => {
     vi.advanceTimersByTime(100);
 
     expect(facade.infoTitle()).toBe('¡Proyecto Generado!');
-    expect(facade.infoMessage()).toBe('done');
+    expect(facade.infoMessage()).toBe(
+      'El proyecto se ha generado correctamente (tiempo de IA: 1.5 s).',
+    );
     expect(facade.infoType()).toBe('success');
     expect(facade.showInfoModal()).toBe(true);
 
@@ -232,7 +239,7 @@ describe('AppFacade', () => {
     });
     TestBed.flushEffects();
     vi.advanceTimersByTime(100);
-    expect(facade.infoMessage()).toBe('done 1');
+    expect(facade.infoMessage()).toBe('El proyecto se ha generado correctamente.');
 
     facade.closeInfoModal();
     expect(facade.showInfoModal()).toBe(false);

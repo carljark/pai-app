@@ -1,9 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RecentActivityModalComponent } from './recent-activity-modal.component';
 import { ComponentRef } from '@angular/core';
-import { describe, beforeEach, it, expect, vi } from 'vitest';
+import { describe, beforeEach, afterEach, it, expect, vi } from 'vitest';
+import { LayoutService } from '../../../../services/layout.service';
 
 describe('RecentActivityModalComponent', () => {
+  // LayoutService guarda el idioma en localStorage: no debe pasar a otros archivos de tests
+  afterEach(() => localStorage.removeItem('pai_lang'));
+
   let component: RecentActivityModalComponent;
   let fixture: ComponentFixture<RecentActivityModalComponent>;
   let componentRef: ComponentRef<RecentActivityModalComponent>;
@@ -172,5 +176,26 @@ describe('RecentActivityModalComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Error');
     expect(compiled.textContent).toContain('El modelo IA ha agotado el tiempo de espera');
+  });
+
+  it('traduce al catalán el error de clave de API y los títulos fijos del backend', () => {
+    TestBed.inject(LayoutService).language.set('catalan');
+    componentRef.setInput('recentProjects', [
+      {
+        _id: 'k1',
+        status: 'error',
+        title: 'Error de Generación',
+        errorDetail:
+          'Fallaron todos los proveedores de IA. La clave de API de OpenRouter no es válida o ha caducado. Avisa al administrador para que la renueve.',
+      },
+      { _id: 'k2', status: 'borrador' },
+    ]);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain("La clau d'API de OpenRouter no és vàlida o ha caducat");
+    expect(text).toContain('Error en la generació');
+    expect(text).toContain('Diversos RA/CE');
+    expect(text).not.toContain('La clave de API');
   });
 });

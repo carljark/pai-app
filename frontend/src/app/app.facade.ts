@@ -13,6 +13,10 @@ import { NivelesService } from './services/niveles.service';
 import { findProjectsWithSameSelection } from './features/projects/utils/selection-match';
 import { Project, resolveProjectContent } from './features/projects/models/project.model';
 import { AppNotification } from './features/notifications/models/notification.model';
+import {
+  completedMessage,
+  generationErrorMessage,
+} from './features/notifications/utils/notification-text';
 
 @Injectable({ providedIn: 'root' })
 export class AppFacade {
@@ -108,8 +112,8 @@ export class AppFacade {
         if (notif.type === 'COMPLETED') {
           this.handleCompletedNotification(notif);
         } else if (notif.type === 'ERROR') {
-          this.errorTitle.set('Error en la Generación');
-          this.errorMessage.set(notif.message);
+          this.errorTitle.set(this.trans.t().notifGenerationErrorTitle);
+          this.errorMessage.set(generationErrorMessage(notif, this.trans.t()));
           this.showErrorModal.set(true);
         } else if (notif.type === 'INVITATION') {
           this.showInvitationNotice(notif);
@@ -142,7 +146,7 @@ export class AppFacade {
     this.shownCompletedProjectIds.add(key);
     setTimeout(() => {
       this.infoTitle.set(this.trans.t().modalProjectGenerated);
-      this.infoMessage.set(notif.message);
+      this.infoMessage.set(completedMessage(notif, this.trans.t()));
       this.infoType.set('success');
       this.showInfoModal.set(true);
     }, 100);

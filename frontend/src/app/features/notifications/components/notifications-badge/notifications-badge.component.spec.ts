@@ -98,7 +98,7 @@ describe('NotificationsBadgeComponent', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('RA1');
-    expect(compiled.textContent).toContain('Múltiples RA/CE');
+    expect(compiled.textContent).toContain('Varios RA/CE');
     expect(compiled.textContent).toContain('En cola...');
     expect(compiled.textContent).toContain('Analizando...');
     expect(compiled.textContent).toContain('Error');

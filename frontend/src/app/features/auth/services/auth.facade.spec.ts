@@ -216,4 +216,35 @@ describe('AuthFacade', () => {
       .expectOne('/api/users/me/session')
       .flush({}, { status: 401, statusText: 'Unauthorized' });
   });
+
+  it('forgotPassword pide el enlace con el correo y el idioma', () => {
+    facade.forgotPassword('a@x.es', 'ca').subscribe();
+    const req = httpMock.expectOne('/api/auth/forgot-password');
+    expect(req.request.body).toEqual({ email: 'a@x.es', lang: 'ca' });
+    req.flush({});
+  });
+
+  it('completeAccess usa el endpoint de cada enlace e inicia la sesión', () => {
+    const user = { _id: '1', name: 'Ana', email: 'a@x.es', role: 'teacher', canUseAi: true };
+    facade.completeAccess('invite', 'tok', 'secreta123').subscribe();
+    const req = httpMock.expectOne('/api/auth/accept-invitation');
+    expect(req.request.body).toEqual({ token: 'tok', password: 'secreta123' });
+    req.flush({ token: 'session', user });
+    expect(localStorage.getItem('pai_token')).toBe('session');
+    expect(facade.currentUser()).toEqual(user);
+
+    facade.completeAccess('reset', 'tok', 'secreta123').subscribe();
+    httpMock.expectOne('/api/auth/reset-password').flush({ token: '', user });
+    expect(localStorage.getItem('pai_token')).toBe('session');
+  });
+
+  it('al abrir un enlace de acceso cierra la sesión que hubiera en el navegador', () => {
+    localStorage.setItem('pai_token', validJwt());
+    localStorage.setItem('pai_user', JSON.stringify({ _id: '9', name: 'Admin', email: 'a@p.org' }));
+    window.history.replaceState(null, '', '/?invitacion=tok');
+    const fresh = newFacade();
+    expect(fresh.currentUser()).toBeNull();
+    expect(localStorage.getItem('pai_token')).toBeNull();
+    window.history.replaceState(null, '', '/');
+  });
 });

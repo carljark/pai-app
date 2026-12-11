@@ -122,6 +122,14 @@ describe('LayoutService', () => {
       expect(service.requestedProject()).toBe('p1');
     });
 
+    it('al normalizar la URL conserva el enlace de invitación para el formulario de acceso', () => {
+      window.history.replaceState(null, '', '/?invitacion=tok');
+      service = TestBed.inject(LayoutService);
+      expect(window.location.search).toBe('?view=home&invitacion=tok');
+      // El token cerraría la sesión de los AuthFacade de los siguientes archivos de tests
+      window.history.replaceState(null, '', '/');
+    });
+
     it('acepta los enlaces antiguos ?project=<id>', () => {
       window.history.replaceState(null, '', '/?project=p7');
       service = TestBed.inject(LayoutService);

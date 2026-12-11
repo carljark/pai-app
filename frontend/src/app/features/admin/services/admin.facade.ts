@@ -1,13 +1,21 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
-import { AdminUser, CenterSettings, ActivityLog, AnalyticsData } from '../models/admin.model';
+import {
+  AdminUser,
+  CenterSettings,
+  ActivityLog,
+  AnalyticsData,
+  InviteResult,
+} from '../models/admin.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminFacade {
   private http = inject(HttpClient);
 
   users = signal<AdminUser[]>([]);
+  /** Última invitación creada o reenviada en esta sesión. */
+  lastInvite = signal<InviteResult | null>(null);
   settings = signal<CenterSettings | null>(null);
   logs = signal<ActivityLog[]>([]);
   analyticsData = signal<AnalyticsData | null>(null);
@@ -53,6 +61,24 @@ export class AdminFacade {
     return this.http
       .put(`/api/admin/users/${userId}/ai`, { canUseAi })
       .pipe(tap(() => this.loadUsers()));
+  }
+
+  /** Crea la cuenta y envía la invitación; el resultado queda en `lastInvite` para copiar el enlace. */
+  inviteUser(name: string, email: string, lang: 'es' | 'ca') {
+    return this.http
+      .post<InviteResult>('/api/admin/users/invite', { name, email, lang })
+      .pipe(tap((res) => this.afterInvite(res)));
+  }
+
+  resendInvitation(userId: string, lang: 'es' | 'ca') {
+    return this.http
+      .post<InviteResult>(`/api/admin/users/${userId}/invite`, { lang })
+      .pipe(tap((res) => this.afterInvite(res)));
+  }
+
+  private afterInvite(res: InviteResult) {
+    this.lastInvite.set(res);
+    this.loadUsers();
   }
 
   deleteUser(userId: string) {

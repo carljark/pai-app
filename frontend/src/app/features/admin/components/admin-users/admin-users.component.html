@@ -6,11 +6,16 @@
     </button>
   </div>
 
+  <app-admin-invite />
+
   <div class="admin-users__list">
     @for (u of adminFacade.users(); track u._id) {
       <div class="admin-users__item">
         <div>
           <strong class="admin-users__name">{{ u.name }}</strong> ({{ u.email }})
+          @if (u.invitePending) {
+            <span class="admin-users__invite-pending">{{ t().adminInvitePending }}</span>
+          }
           <p class="admin-users__meta">
             {{ t().adminCurrentRole }}
             <span class="admin-users__role" [class]="'admin-users__role--' + u.role">
@@ -25,6 +30,15 @@
         </div>
 
         <div class="admin-users__actions">
+          @if (u.invitePending) {
+            <button
+              type="button"
+              class="btn-secondary admin-users__action"
+              (click)="resendInvitation(u._id)"
+            >
+              {{ t().adminInviteResend }}
+            </button>
+          }
           @if (u.role === 'pending') {
             <button
               type="button"

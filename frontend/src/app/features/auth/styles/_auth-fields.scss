@@ -1,0 +1,61 @@
+@use '../../../../styles/variables' as variables;
+
+// Piezas comunes de las pantallas de acceso (login, recuperación y elegir contraseña).
+
+@mixin message {
+  margin-bottom: variables.$spacing-4;
+  padding: variables.$spacing-3;
+  border-radius: variables.$border-radius-md;
+  font-size: variables.$font-size-sm;
+  text-align: center;
+}
+
+@mixin message-error {
+  background: variables.$color-danger-bg;
+  color: variables.$color-danger;
+}
+
+@mixin message-success {
+  background: variables.$color-success-bg;
+  color: variables.$color-primary-dark;
+}
+
+@mixin fields {
+  display: flex;
+  flex-direction: column;
+  gap: variables.$spacing-4;
+}
+
+@mixin input {
+  padding: variables.$spacing-3;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-md;
+  font-size: variables.$font-size-base;
+
+  &:focus {
+    outline: none;
+    border-color: variables.$color-border-focus;
+  }
+}
+
+@mixin submit {
+  padding: variables.$spacing-3;
+  font-size: variables.$font-size-lg;
+}
+
+@mixin link-button {
+  display: block;
+  margin: variables.$spacing-5 auto 0;
+  border: none;
+  background: none;
+  color: variables.$color-primary;
+  font-size: variables.$font-size-sm;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@mixin subtitle {
+  margin-bottom: variables.$spacing-6;
+  text-align: center;
+  color: variables.$color-text-muted;
+}

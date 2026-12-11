@@ -4,6 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { User, AuthResponse, LoginCredentials, RegisterData } from '../models/auth.model';
 import { AuthMapper } from '../mappers/auth.mapper';
 import { isTokenExpired, tokenUser } from './session-token';
+import { readAccessLink, type AccessLinkKind } from './access-link';
 
 const TOKEN_KEY = 'pai_token';
 
@@ -30,6 +31,8 @@ export class AuthFacade {
   private sessionEnd: SessionEndReason | null = null;
 
   constructor() {
+    // Un enlace de invitación o de recuperación es para otra cuenta o para una sesión nueva
+    if (readAccessLink()) this.clearSession();
     const token = localStorage.getItem(TOKEN_KEY);
     if (token && isTokenExpired(token)) {
       this.clearSession();
@@ -40,16 +43,30 @@ export class AuthFacade {
   }
 
   login(credentials: LoginCredentials): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials).pipe(
-      tap((res) => {
-        if (res.token) {
-          localStorage.setItem(TOKEN_KEY, res.token);
-          localStorage.setItem(USER_KEY, AuthMapper.toStorage(res.user));
-          this.currentUser.set(res.user);
-          this.sessionEnd = null;
-        }
-      }),
-    );
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/login`, credentials)
+      .pipe(tap((res) => this.startSession(res)));
+  }
+
+  /** Pide el enlace de recuperación; el backend responde lo mismo exista o no la cuenta. */
+  forgotPassword(email: string, lang: 'es' | 'ca'): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/forgot-password`, { email, lang });
+  }
+
+  /** Usa un enlace de invitación o de recuperación para fijar la contraseña e inicia la sesión. */
+  completeAccess(kind: AccessLinkKind, token: string, password: string): Observable<AuthResponse> {
+    const path = kind === 'invite' ? 'accept-invitation' : 'reset-password';
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/${path}`, { token, password })
+      .pipe(tap((res) => this.startSession(res)));
+  }
+
+  private startSession(res: AuthResponse) {
+    if (!res.token) return;
+    localStorage.setItem(TOKEN_KEY, res.token);
+    localStorage.setItem(USER_KEY, AuthMapper.toStorage(res.user));
+    this.currentUser.set(res.user);
+    this.sessionEnd = null;
   }
 
   register(data: RegisterData): Observable<AuthResponse> {

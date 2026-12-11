@@ -29,6 +29,8 @@ describe('AuthFormComponent', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    // La URL de jsdom persiste entre tests: sin enlace de acceso salvo que el test lo ponga
+    window.history.replaceState(null, '', '/');
     authFacadeMock = {
       login: vi.fn(() => of({})),
       register: vi.fn(() => of({})),
@@ -140,5 +142,27 @@ describe('AuthFormComponent', () => {
     await click('.auth-form__toggle');
     expect(component.authMode()).toBe('register');
     expect(root().querySelector('.auth-form__message')).toBeNull();
+    expect(root().querySelector('.auth-form__forgot')).toBeNull();
+  });
+
+  it('«¿Has olvidado la contraseña?» abre la recuperación y se puede volver al login', async () => {
+    await click('.auth-form__forgot');
+    expect(component.authMode()).toBe('forgot');
+    expect(root().querySelector('app-forgot-password')).not.toBeNull();
+    await click('.forgot-password__back');
+    expect(component.authMode()).toBe('login');
+    expect(root().querySelector('.auth-form__submit')).not.toBeNull();
+  });
+
+  it('con un enlace de invitación en la URL muestra «Elige tu contraseña»', async () => {
+    window.history.replaceState(null, '', '/?invitacion=abc');
+    fixture = TestBed.createComponent(AuthFormComponent);
+    await render();
+    expect(fixture.componentInstance.accessLink()).toEqual({ kind: 'invite', token: 'abc' });
+    expect(text()).toContain('Te damos la bienvenida a Plappin');
+    await click('.set-password__back');
+    expect(fixture.componentInstance.accessLink()).toBeNull();
+    expect(window.location.search).not.toContain('invitacion');
+    expect(root().querySelector('.auth-form__submit')).not.toBeNull();
   });
 });

@@ -162,4 +162,21 @@ describe('AdminFacade', () => {
     expect(facade.formatDuration(75)).toBe('1m 15s');
     expect(facade.formatDuration(3665)).toBe('1h 1m');
   });
+
+  it('invita y reenvía: guarda el resultado en lastInvite y recarga los usuarios', () => {
+    const result = { user: { _id: 'u1', email: 'a@x.es' }, link: 'L', mailSent: true };
+    facade.inviteUser('Ana', 'a@x.es', 'es').subscribe();
+    const req = httpTestingController.expectOne('/api/admin/users/invite');
+    expect(req.request.body).toEqual({ name: 'Ana', email: 'a@x.es', lang: 'es' });
+    req.flush(result);
+    httpTestingController.expectOne('/api/admin/users').flush([]);
+    expect(facade.lastInvite()).toEqual(result);
+
+    facade.resendInvitation('u1', 'ca').subscribe();
+    const resend = httpTestingController.expectOne('/api/admin/users/u1/invite');
+    expect(resend.request.body).toEqual({ lang: 'ca' });
+    resend.flush({ ...result, link: 'L2' });
+    httpTestingController.expectOne('/api/admin/users').flush([]);
+    expect(facade.lastInvite()?.link).toBe('L2');
+  });
 });

@@ -7,6 +7,15 @@ export interface AdminUser {
   role: 'pending' | 'teacher' | 'admin';
   canUseAi: boolean;
   createdAt: string;
+  /** Invitado desde el panel y aún sin contraseña elegida. */
+  invitePending?: boolean;
+}
+
+/** Resultado de invitar o reenviar: el enlace se puede copiar si el correo no ha salido. */
+export interface InviteResult {
+  user: AdminUser;
+  link: string;
+  mailSent: boolean;
 }
 
 export interface CenterSettings {

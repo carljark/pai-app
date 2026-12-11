@@ -117,6 +117,7 @@ describe('App', () => {
       analyticsData: signal(null),
       loadSettings: vi.fn(),
       loadUsers: vi.fn(),
+      lastInvite: signal(null),
       loadLogs: vi.fn(),
       loadAnalytics: vi.fn(),
       formatDuration: vi.fn().mockReturnValue('1m'),

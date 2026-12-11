@@ -3,6 +3,8 @@ import { AdminFacade } from '../../services/admin.facade';
 import { AppFacade } from '../../../../app.facade';
 import { TranslationService } from '../../../../services/translation.service';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
+import { LayoutService } from '../../../../services/layout.service';
+import { AdminInviteComponent } from '../admin-invite/admin-invite.component';
 
 interface UserSummary {
   _id: string;
@@ -14,13 +16,14 @@ interface UserSummary {
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [LocalDatePipe],
+  imports: [LocalDatePipe, AdminInviteComponent],
   templateUrl: './admin-users.component.html',
   styleUrl: './admin-users.component.scss',
 })
 export class AdminUsersComponent {
   adminFacade = inject(AdminFacade);
   private appFacade = inject(AppFacade);
+  private layout = inject(LayoutService);
   t = inject(TranslationService).t;
 
   constructor() {
@@ -33,6 +36,14 @@ export class AdminUsersComponent {
 
   changeRole(userId: string, newRole: string) {
     this.adminFacade.updateUserRole(userId, newRole).subscribe();
+  }
+
+  /** Enlace nuevo por correo; el panel de invitación muestra el resultado para copiarlo. */
+  resendInvitation(userId: string) {
+    const lang = this.layout.language() === 'catalan' ? 'ca' : 'es';
+    this.adminFacade.resendInvitation(userId, lang).subscribe({
+      error: () => this.showError(this.t().adminInviteResend, this.t().adminInviteError),
+    });
   }
 
   toggleAiAccess(userId: string, currentStatus: boolean) {
@@ -55,10 +66,17 @@ export class AdminUsersComponent {
       next: () => this.appFacade.showConfirmModal.set(false),
       error: (err) => {
         this.appFacade.showConfirmModal.set(false);
-        this.appFacade.errorTitle.set(this.t().adminDeleteUserTitle);
-        this.appFacade.errorMessage.set(err.error?.error || this.t().adminDeleteUserError);
-        this.appFacade.showErrorModal.set(true);
+        this.showError(
+          this.t().adminDeleteUserTitle,
+          err.error?.error || this.t().adminDeleteUserError,
+        );
       },
     });
+  }
+
+  private showError(title: string, message: string) {
+    this.appFacade.errorTitle.set(title);
+    this.appFacade.errorMessage.set(message);
+    this.appFacade.showErrorModal.set(true);
   }
 }

@@ -33,6 +33,15 @@ services:
       # claude.ai (separadas por comas). Ver documentation/servidor_mcp.md.
       - PUBLIC_URL=${PUBLIC_URL:-https://plappin.org}
       - MCP_OAUTH_REDIRECT_ALLOWLIST=${MCP_OAUTH_REDIRECT_ALLOWLIST:-}
+      # Correo de invitaciones y recuperación de contraseña (SMTP de Gmail con contraseña de
+      # aplicación). Sin SMTP_HOST no se envía nada y el enlace se copia desde el panel.
+      # Ver documentation/acceso_invitaciones_y_recuperacion.md
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-}
     ports:
       - "3000:3000" # Este es el puerto que Nginx escuchará internamente
     volumes:

@@ -1,14 +1,14 @@
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { User } from '../models/User';
-import { signSessionToken } from '../middlewares/session-token';
+import { signSessionToken, type SessionUser } from '../middlewares/session-token';
 
 /** Los emails se guardan y se buscan en minúsculas y sin espacios (móviles y autocompletado). */
 export const normalizeEmail = (email: unknown): string =>
   typeof email === 'string' ? email.trim().toLowerCase() : '';
 
 /** Oculta el email en los logs: «an***@dominio.org». */
-const maskEmail = (email: string): string => email.replace(/^(.{0,2})[^@]*/, '$1***');
+export const maskEmail =(email: string): string => email.replace(/^(.{0,2})[^@]*/, '$1***');
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -33,6 +33,18 @@ const rejectLogin = (res: Response, email: string, reason: string) => {
   return res.status(400).json({ error: 'Credenciales inválidas' });
 };
 
+/** Respuesta de una sesión iniciada: token y datos públicos del usuario. */
+export const sessionResponse = (user: SessionUser) => ({
+  token: signSessionToken(user),
+  user: {
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    canUseAi: user.canUseAi !== false
+  }
+});
+
 export const login = async (req: Request, res: Response) => {
   try {
     const email = normalizeEmail(req.body.email);
@@ -40,17 +52,7 @@ export const login = async (req: Request, res: Response) => {
     if (!user) return rejectLogin(res, email, 'usuario inexistente');
     const validPassword = await bcrypt.compare(req.body.password ?? '', user.password);
     if (!validPassword) return rejectLogin(res, email, 'contraseña incorrecta');
-    const token = signSessionToken(user);
-    return res.json({
-      token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        canUseAi: user.canUseAi !== false
-      }
-    });
+    return res.json(sessionResponse(user));
   } catch (err) {
     return res.status(500).json({ error: 'Error al iniciar sesión' });
   }

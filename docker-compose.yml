@@ -31,6 +31,14 @@ services:
       # OAuth del servidor MCP: el consentimiento se abre en el frontend de desarrollo
       - PUBLIC_URL=${PUBLIC_URL:-http://localhost:4200}
       - MCP_OAUTH_REDIRECT_ALLOWLIST=${MCP_OAUTH_REDIRECT_ALLOWLIST:-}
+      # Correo de invitaciones y recuperación (sin SMTP_HOST se escribe en el log); ver
+      # documentation/acceso_invitaciones_y_recuperacion.md
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-}
       # Forzamos el modo Polling para que Mac detecte los cambios de archivos
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true

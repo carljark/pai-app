@@ -1,5 +1,6 @@
 import { Injectable, signal, effect, inject } from '@angular/core';
 import { AuthFacade } from '../features/auth/services/auth.facade';
+import { keepAccessLink } from '../features/auth/services/access-link';
 import { AppView, TRANSIENT_VIEWS, buildViewUrl, parseViewRoute } from './view-route';
 
 export type { AppView } from './view-route';
@@ -47,7 +48,9 @@ export class LayoutService {
       this.requestedProject.set(route.project ?? null);
     }
     const current = route ?? { view: this.currentView() };
-    window.history.replaceState(null, '', buildViewUrl(current, window.location.pathname));
+    // El enlace de invitación o de recuperación se conserva hasta que lo use el formulario de acceso
+    const url = keepAccessLink(buildViewUrl(current, window.location.pathname));
+    window.history.replaceState(null, '', url);
     window.addEventListener('popstate', () => this.onPopState());
   }
 

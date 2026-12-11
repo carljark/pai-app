@@ -1,5 +1,6 @@
 import { ADMIN_CA } from '../features/admin/i18n/admin.ca';
 import { NOTIFICATIONS_CA } from '../features/notifications/i18n/notifications.ca';
+import { ACCESS_CA } from '../features/auth/i18n/access.ca';
 
 export const TRANSLATIONS_CA = {
   logout: 'Sortir',
@@ -176,9 +177,10 @@ export const TRANSLATIONS_CA = {
   authRegisterError: 'Error en registrar-se',
   authInvalidCredentials: 'Correu electrònic o contrasenya incorrectes',
   authEmailTaken: 'Aquest correu electrònic ja està registrat',
-  authRegisterSuccess: "Registre completat. Espera que un administrador aprovi el teu compte.",
+  authRegisterSuccess: 'Registre completat. Espera que un administrador aprovi el teu compte.',
   authSessionExpired: 'La teva sessió ha caducat. Torna a iniciar sessió.',
-  authAccountDeleted: "El teu compte s'ha eliminat. Si creus que és un error, contacta amb un administrador.",
+  authAccountDeleted:
+    "El teu compte s'ha eliminat. Si creus que és un error, contacta amb un administrador.",
 
   // MODALS & NOTIFICATIONS
   modalAttention: 'Atenció',
@@ -469,4 +471,6 @@ export const TRANSLATIONS_CA = {
   ...ADMIN_CA,
   // NOTIFICACIONES DE GENERACIÓN
   ...NOTIFICATIONS_CA,
+  // INVITACIONS I RECUPERACIÓ DE CONTRASENYA
+  ...ACCESS_CA,
 };

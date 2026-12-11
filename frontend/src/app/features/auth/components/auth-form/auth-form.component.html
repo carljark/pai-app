@@ -13,7 +13,19 @@
     }
   </div>
 
-  <h2 class="auth-form__title">{{ t().authTitle }}</h2>
+  @if (accessLink(); as link) {
+    <app-set-password [link]="link" (leave)="accessLink.set(null)" />
+  } @else {
+    <h2 class="auth-form__title">{{ t().authTitle }}</h2>
+    @if (authMode() === 'forgot') {
+      <app-forgot-password (back)="setMode('login')" />
+    } @else {
+      <ng-container *ngTemplateOutlet="credentials" />
+    }
+  }
+</div>
+
+<ng-template #credentials>
   <p class="auth-form__subtitle">
     {{ authMode() === 'login' ? t().authLoginSubtitle : t().authRegisterSubtitle }}
   </p>
@@ -63,7 +75,12 @@
     </button>
   </form>
 
+  @if (authMode() === 'login') {
+    <button type="button" class="auth-form__forgot" (click)="setMode('forgot')">
+      {{ t().authForgotLink }}
+    </button>
+  }
   <button type="button" class="auth-form__toggle" (click)="toggleMode()">
     {{ authMode() === 'login' ? t().authToRegister : t().authToLogin }}
   </button>
-</div>
+</ng-template>

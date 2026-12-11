@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { AuthFacade } from '../../services/auth.facade';
 import { LayoutService } from '../../../../services/layout.service';
 import { TranslationService } from '../../../../services/translation.service';
+import { AccessLink, readAccessLink } from '../../services/access-link';
+import { ForgotPasswordComponent } from '../forgot-password/forgot-password.component';
+import { SetPasswordComponent } from '../set-password/set-password.component';
 
 type Language = 'castellano' | 'catalan';
 
@@ -20,7 +23,7 @@ export type AuthMessage =
 @Component({
   selector: 'app-auth-form',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ForgotPasswordComponent, SetPasswordComponent],
   templateUrl: './auth-form.component.html',
   styleUrl: './auth-form.component.scss',
 })
@@ -34,7 +37,9 @@ export class AuthFormComponent {
     { value: 'catalan', label: 'Català' },
   ];
 
-  authMode = signal<'login' | 'register'>('login');
+  authMode = signal<'login' | 'register' | 'forgot'>('login');
+  /** Enlace de invitación o de recuperación con el que se ha abierto la aplicación. */
+  accessLink = signal<AccessLink | null>(readAccessLink());
   authForm = signal({ email: '', password: '', name: '' });
   authError = signal<AuthMessage | null>(null);
   successMessage = signal<AuthMessage | null>(null);
@@ -52,9 +57,13 @@ export class AuthFormComponent {
 
   /** Al cambiar entre login y registro se descartan los mensajes del modo anterior. */
   toggleMode() {
+    this.setMode(this.authMode() === 'login' ? 'register' : 'login');
+  }
+
+  setMode(mode: 'login' | 'register' | 'forgot') {
     this.authError.set(null);
     this.successMessage.set(null);
-    this.authMode.set(this.authMode() === 'login' ? 'register' : 'login');
+    this.authMode.set(mode);
   }
 
   submit() {

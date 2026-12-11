@@ -1,5 +1,6 @@
 import { ADMIN_ES } from '../features/admin/i18n/admin.es';
 import { NOTIFICATIONS_ES } from '../features/notifications/i18n/notifications.es';
+import { ACCESS_ES } from '../features/auth/i18n/access.es';
 
 export const TRANSLATIONS_ES = {
   logout: 'Salir',
@@ -177,7 +178,8 @@ export const TRANSLATIONS_ES = {
   authEmailTaken: 'Este correo electrónico ya está registrado',
   authRegisterSuccess: 'Registro completado. Espera a que un administrador apruebe tu cuenta.',
   authSessionExpired: 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
-  authAccountDeleted: 'Tu cuenta se ha eliminado. Si crees que es un error, contacta con un administrador.',
+  authAccountDeleted:
+    'Tu cuenta se ha eliminado. Si crees que es un error, contacta con un administrador.',
 
   // MODALS & NOTIFICATIONS
   modalAttention: 'Atención',
@@ -470,4 +472,6 @@ export const TRANSLATIONS_ES = {
   ...ADMIN_ES,
   // NOTIFICACIONES DE GENERACIÓN
   ...NOTIFICATIONS_ES,
+  // INVITACIONES Y RECUPERACIÓN DE CONTRASEÑA
+  ...ACCESS_ES,
 };

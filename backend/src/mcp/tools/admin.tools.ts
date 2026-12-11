@@ -32,6 +32,20 @@ export const adminTools: ToolDefinition[] = [
       apiResult(await api.request('PUT', `/api/admin/users/${encodeURIComponent(id)}/permissions`, { body }))
   },
   {
+    name: 'admin_invite_user',
+    title: 'Invitar a un docente',
+    description: '[Admin] Crea la cuenta de un docente (ya aprobado) y le envía por correo un enlace de un solo uso, válido 7 días, para elegir su contraseña y entrar. Devuelve también el enlace por si el correo no llega. Con userId, reenvía la invitación a un invitado pendiente.',
+    kind: 'write',
+    input: {
+      name: z.string().optional().describe('Nombre del docente (obligatorio al invitar).'),
+      email: z.string().optional().describe('Correo del docente (obligatorio al invitar).'),
+      userId: userId.optional(),
+      lang: z.enum(['es', 'ca']).optional().describe('Idioma del correo (por defecto, es).')
+    },
+    run: async ({ userId: id, ...body }, { api }) =>
+      apiResult(await api.request('POST', id ? `/api/admin/users/${encodeURIComponent(id)}/invite` : '/api/admin/users/invite', { body }))
+  },
+  {
     name: 'admin_delete_user',
     title: 'Borrar un usuario',
     description: '[Admin] Borra definitivamente una cuenta (y sus tokens de conexión). No se puede deshacer: confirma antes.',

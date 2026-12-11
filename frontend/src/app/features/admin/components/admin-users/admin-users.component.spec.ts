@@ -11,6 +11,14 @@ const USERS = [
   { _id: '1', name: 'Pendiente', email: 'p@test.com', role: 'pending', canUseAi: false },
   { _id: '2', name: 'Profe', email: 't@test.com', role: 'teacher', canUseAi: true },
   { _id: '3', name: 'Jefa', email: 'a@test.com', role: 'admin', canUseAi: false },
+  {
+    _id: '4',
+    name: 'Invitada',
+    email: 'i@test.com',
+    role: 'teacher',
+    canUseAi: true,
+    invitePending: true,
+  },
 ];
 
 describe('AdminUsersComponent', () => {
@@ -37,6 +45,9 @@ describe('AdminUsersComponent', () => {
       updateUserRole: vi.fn().mockReturnValue(of({})),
       updateUserAi: vi.fn().mockReturnValue(of({})),
       deleteUser: vi.fn().mockReturnValue(of({})),
+      lastInvite: signal(null),
+      inviteUser: vi.fn().mockReturnValue(of({})),
+      resendInvitation: vi.fn().mockReturnValue(of({})),
     };
     app = {
       showConfirmModal: signal(false),
@@ -113,5 +124,19 @@ describe('AdminUsersComponent', () => {
     expect(el().textContent).toContain('Fer admin');
     expect(el().textContent).toContain('Professor');
     expect(component.roleLabel('otro')).toBe('otro');
+  });
+
+  it('marca las invitaciones pendientes y las reenvía en el idioma de la interfaz', () => {
+    expect(el().querySelectorAll('.admin-users__invite-pending')).toHaveLength(1);
+    expect(el().querySelector('app-admin-invite')).toBeTruthy();
+    clickText('Reenviar invitación');
+    expect(facade.resendInvitation).toHaveBeenCalledWith('4', 'es');
+    TestBed.inject(LayoutService).language.set('catalan');
+    fixture.detectChanges();
+    facade.resendInvitation.mockReturnValue(throwError(() => ({ status: 500 })));
+    clickText('Reenviar la invitació');
+    expect(facade.resendInvitation).toHaveBeenLastCalledWith('4', 'ca');
+    expect(app.showErrorModal()).toBe(true);
+    expect(app.errorMessage()).toBe("No s'ha pogut crear la invitació.");
   });
 });

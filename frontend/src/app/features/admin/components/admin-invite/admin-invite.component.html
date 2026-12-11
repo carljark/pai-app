@@ -1,0 +1,58 @@
+<section class="admin-invite" aria-labelledby="admin-invite-title">
+  <h3 id="admin-invite-title" class="admin-invite__title">{{ t().adminInviteTitle }}</h3>
+
+  <form class="admin-invite__form" (ngSubmit)="submit()">
+    <input
+      class="admin-invite__input"
+      type="text"
+      name="name"
+      [attr.aria-label]="t().adminInviteName"
+      [placeholder]="t().adminInviteName"
+      [ngModel]="name()"
+      (ngModelChange)="name.set($event)"
+    />
+    <input
+      class="admin-invite__input"
+      type="email"
+      name="email"
+      [attr.aria-label]="t().adminInviteEmail"
+      [placeholder]="t().adminInviteEmail"
+      [ngModel]="email()"
+      (ngModelChange)="email.set($event)"
+    />
+    <select
+      class="admin-invite__input"
+      name="lang"
+      [attr.aria-label]="t().adminInviteLang"
+      [ngModel]="lang()"
+      (ngModelChange)="lang.set($event)"
+    >
+      <option value="es">Castellano</option>
+      <option value="ca">Català</option>
+    </select>
+    <button
+      type="submit"
+      class="btn-primary"
+      [disabled]="sending() || !name().trim() || !email().trim()"
+    >
+      {{ t().adminInviteBtn }}
+    </button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="admin-invite__error" role="alert">{{ t()[message] }}</p>
+  }
+
+  @if (adminFacade.lastInvite(); as result) {
+    <div class="admin-invite__result" role="status">
+      <p class="admin-invite__notice">{{ resultText() }}</p>
+      <p class="admin-invite__label">{{ t().adminInviteLinkLabel }}</p>
+      <div class="admin-invite__link-row">
+        <input class="admin-invite__link" type="text" readonly [value]="result.link" />
+        <button type="button" class="btn-secondary" (click)="copyLink(result.link)">
+          {{ copied() ? t().adminInviteCopied : t().adminInviteCopy }}
+        </button>
+      </div>
+    </div>
+  }
+</section>

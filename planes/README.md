@@ -4,6 +4,9 @@ Planes escritos con la skill `proponer-cambio` antes de implementar una tarea gr
 
 ## Planes
 
+- **[274 — Invitaciones con enlace y recuperación de contraseña por correo](274_plan_invitaciones_y_recuperacion_contrasena.md)** · _Implementado (tarea 274)_  
+  El administrador invita con un enlace de un solo uso para elegir la contraseña y entrar, que se envía por correo o se copia, y el inicio de sesión ofrece «¿Has olvidado la contraseña?». El correo sale por SMTP con nodemailer, como en trincaunt.
+
 - **[273 — Notificaciones y errores de generación con claves en lugar de texto](273_plan_notificaciones_con_claves.md)** · _Implementado (tarea 273)_  
   El backend guarda y envía códigos estables (`kind`, `errorCode` + parámetros) y el frontend traduce solo por código; una migración rellena los datos antiguos y desaparece la comparación de texto en castellano.
 

@@ -184,6 +184,8 @@ describe('Herramientas de usuario y administración', () => {
     const calls: Array<[string, Record<string, unknown>, string]> = [
       ['admin_update_user', { userId: 'u2', role: 'teacher' }, 'PUT /api/admin/users/u2/permissions'],
       ['admin_delete_user', { userId: 'u2' }, 'DELETE /api/admin/users/u2'],
+      ['admin_invite_user', { name: 'Ana', email: 'a@x.es' }, 'POST /api/admin/users/invite'],
+      ['admin_invite_user', { userId: 'u2' }, 'POST /api/admin/users/u2/invite'],
       ['admin_get_activity_logs', {}, 'GET /api/admin/logs'],
       ['admin_get_analytics', {}, 'GET /api/admin/analytics'],
       ['admin_list_center_requests', {}, 'GET /api/admin/solicitudes'],

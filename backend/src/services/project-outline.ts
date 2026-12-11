@@ -34,7 +34,10 @@ export const MAX_OUTLINE_ANNEXES = 24;
 
 export const OUTLINE_MARKER = '--- PRIMER PASO: ESQUELETO DEL PROYECTO ---';
 
-export const buildOutlinePrompt = (userPrompt: string): string => `${userPrompt}
+/** Nombre del idioma del proyecto en las instrucciones a la IA. */
+export const languageName = (language?: string): string => (language === 'catalan' ? 'catalán' : 'castellano');
+
+export const buildOutlinePrompt = (userPrompt: string, language?: string): string => `${userPrompt}
 
 ${OUTLINE_MARKER}
 El proyecto se redactará por partes en llamadas independientes. En esta llamada NO redactes el proyecto: diseña solo su esqueleto, que compartirán todas las partes.
@@ -43,7 +46,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido, sin texto adicional ni bloques de c
 - Entre 3 y 6 fases; numera las actividades de forma correlativa en todo el proyecto.
 - Reparte entre las fases TODOS los RA/CE seleccionados, citándolos con su número oficial.
 - Prevé un anexo imprimible por cada material que necesiten las actividades (entre 4 y 16), numerados correlativamente e indicando su actividad.
-- Escribe los títulos y resúmenes en el idioma del proyecto.`;
+- Escribe el título del proyecto, el producto final y todos los títulos y resúmenes en ${languageName(language)}, aunque los proyectos de referencia o los ejemplos estén en otro idioma.`;
 
 const toNumber = (value: unknown, fallback: number): number => {
   const n = Number(value);

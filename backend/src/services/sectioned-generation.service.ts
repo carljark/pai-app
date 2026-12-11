@@ -169,7 +169,7 @@ const generateSingleCall = (input: SectionedGenerationInput) =>
 export const generateProjectBySections = async (input: SectionedGenerationInput): Promise<AiGenerationResult> => {
   const start = Date.now();
   const outlineResult = await generateAiContentWithFallback(
-    buildOutlinePrompt(input.prompt), input.instruction, input.provider, input.onPhaseChange, input.model
+    buildOutlinePrompt(input.prompt, input.language), input.instruction, input.provider, input.onPhaseChange, input.model
   );
   const outline = parseOutline(outlineResult.text);
   if (!outline) {

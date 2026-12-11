@@ -44,6 +44,12 @@ describe('Esqueleto del proyecto (project-outline)', () => {
     expect(prompt).toContain('"fases"');
   });
 
+  it('buildOutlinePrompt debería nombrar el idioma del proyecto para el título y las fases', () => {
+    expect(buildOutlinePrompt('P')).toContain('en castellano, aunque los proyectos de referencia');
+    expect(buildOutlinePrompt('P', 'castellano')).toContain('en castellano');
+    expect(buildOutlinePrompt('P', 'catalan')).toContain('en catalán, aunque los proyectos de referencia');
+  });
+
   it('parseOutline debería aceptar JSON con texto o bloques de código alrededor y normalizarlo', () => {
     const raw = { ...OUTLINE, fases: [...OUTLINE.fases, { titulo: '', actividades: [] }, { titulo: 'Sin actividades válidas', actividades: [{ titulo: '' }] }] };
     const outline = parseOutline(`Aquí tienes:\n\`\`\`json\n${JSON.stringify(raw)}\n\`\`\``);

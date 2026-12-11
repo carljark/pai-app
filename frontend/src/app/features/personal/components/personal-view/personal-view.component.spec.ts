@@ -4,6 +4,7 @@ import { AppFacade } from '../../../../app.facade';
 import { ProjectsFacade } from '../../../projects/services/projects.facade';
 import { AuthFacade } from '../../../auth/services/auth.facade';
 import { TranslationService } from '../../../../services/translation.service';
+import { NOTIFICATIONS_ES } from '../../../notifications/i18n/notifications.es';
 import { LayoutService } from '../../../../services/layout.service';
 import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
@@ -42,6 +43,7 @@ describe('PersonalViewComponent', () => {
 
   const mockTranslationService = {
     t: signal({
+      ...NOTIFICATIONS_ES,
       personalTitle: 'Área Personal',
       personalSubtitle: 'Tus proyectos',
       personalTotalProjects: 'Total',
@@ -320,6 +322,35 @@ describe('PersonalViewComponent', () => {
     ]);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('⚠️ Error: Error de prueba en personal');
+  });
+
+  it('debería traducir el error por su código y no mostrar el texto en castellano', () => {
+    mockProjectsFacade.myProjects.set([
+      {
+        _id: 'err2',
+        title: 'Error Proj',
+        status: 'error',
+        errorCode: 'AI_TIMEOUT',
+        errorParams: { provider: 'openrouter' },
+        errorDetail: 'Timeout en OpenRouter (20m): el proveedor no respondió a tiempo',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain(
+      `⚠️ Error: ${component.trans.t().notifTimeout.replace('{provider}', 'OpenRouter')}`,
+    );
+    expect(text).not.toContain('Timeout en OpenRouter');
+  });
+
+  it('debería actualizar la búsqueda al escribir en el campo', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('.search-input') as HTMLInputElement;
+    input.value = 'robótica';
+    input.dispatchEvent(new Event('input'));
+    expect(component.searchQuery()).toBe('robótica');
   });
 
   it('debería renderizar curso, niveles CFGM, módulos generados y error sin detalle', () => {

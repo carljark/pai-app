@@ -52,6 +52,8 @@ export interface ProjectDto {
   // Datos de la generación: error y proveedor/modelo de IA utilizados
   error?: string;
   errorDetail?: string;
+  errorCode?: string | null;
+  errorParams?: Record<string, unknown> | null;
   generationTimeMs?: number;
   aiProvider?: AIProvider;
   usedAiProvider?: AIProvider;
@@ -195,6 +197,8 @@ function mapGenerationInfo(dto: ProjectDto) {
   return {
     error: dto.error,
     errorDetail: dto.errorDetail,
+    errorCode: dto.errorCode,
+    errorParams: dto.errorParams,
     generationTimeMs: dto.generationTimeMs,
     aiProvider: dto.aiProvider,
     usedAiProvider: dto.usedAiProvider,

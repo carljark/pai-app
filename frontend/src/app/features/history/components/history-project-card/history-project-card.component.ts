@@ -7,6 +7,7 @@ import { AuthFacade } from '../../../auth/services/auth.facade';
 import { TranslationService } from '../../../../services/translation.service';
 import { ProjectTitleComponent } from '../../../projects/components/project-title/project-title.component';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
+import { projectErrorText } from '../../../notifications/utils/notification-text';
 
 @Component({
   selector: 'app-history-project-card',
@@ -81,6 +82,11 @@ export class HistoryProjectCardComponent {
       ? this.project().modules
       : this.project().generatedContent?.modules;
     return mods?.join(', ') || 'Varios';
+  }
+
+  /** Error de generación en el idioma activo (traducido por su código). */
+  errorText(): string | null {
+    return projectErrorText(this.project(), this.trans.t());
   }
 
   getAiProviderLabel(): string | null {

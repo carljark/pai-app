@@ -5,7 +5,7 @@ import { ActivityItem } from '../../models/notification.model';
 import { activityStartTime } from '../../utils/activity-time';
 import { InvitationListComponent } from '../invitation-list/invitation-list.component';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
-import { translateErrorDetail, translateNotificationTitle } from '../../utils/notification-text';
+import { translateGenerationError, translateNotificationTitle } from '../../utils/notification-text';
 
 @Component({
   selector: 'app-recent-activity-modal',
@@ -60,12 +60,13 @@ export class RecentActivityModalComponent {
   displayTitle(p: ActivityItem): string {
     if (p.modules && p.modules.length > 0) return p.modules.join(' + ');
     const t = this.trans.t();
-    return translateNotificationTitle(p.title, t) || t.notifMultipleRas;
+    return translateNotificationTitle(p, t) || t.notifMultipleRas;
   }
 
   getErrorMessage(p: ActivityItem | null | undefined): string | null {
     const raw = this.rawErrorMessage(p);
-    return raw ? translateErrorDetail(raw, this.trans.t()) : null;
+    if (!p || (!raw && !p.errorCode)) return null;
+    return translateGenerationError(p, raw, this.trans.t()) || null;
   }
 
   private rawErrorMessage(p: ActivityItem | null | undefined): string | null {

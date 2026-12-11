@@ -206,7 +206,7 @@
               </span>
             }
           </div>
-          @if (project.status === 'error' && (project.errorDetail || project.error)) {
+          @if (errorText(project); as error) {
             <div
               style="
                 font-size: 0.85rem;
@@ -220,7 +220,7 @@
                 max-width: 600px;
               "
             >
-              ⚠️ Error: {{ project.errorDetail || project.error }}
+              ⚠️ Error: {{ error }}
             </div>
           }
         </div>

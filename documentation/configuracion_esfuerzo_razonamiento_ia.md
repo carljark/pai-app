@@ -17,6 +17,24 @@ El ajuste afecta al razonamiento interno del modelo; la aplicación sigue mostra
   - Orden efectivo: cascada de OpenRouter → Gemini (`gemini-3.6-flash`). Gemini solo se usa si falla toda la cascada de OpenRouter, así que la cuota gratuita de 20 peticiones al día basta como respaldo ocasional.
   - Un proyecto antiguo guardado con `aiProvider: 'gemini'` se genera con Gemini primero si se reencola sin indicar proveedor; los reintentos y traducciones desde la interfaz envían el proveedor seleccionado (OpenRouter por defecto).
 
+## Códigos de error de generación (tarea 273)
+
+Los errores de IA llevan un código estable además del texto en castellano (`backend/src/services/ai-error-code.ts`). El código se guarda en el proyecto y en su notificación (`errorCode`, `errorParams`) y viaja en los eventos SSE. El frontend traduce solo por código (`notification-text.ts`); sin código, muestra el texto tal cual.
+
+| Código | Cuándo | `errorParams` |
+|---|---|---|
+| `AI_INVALID_KEY` | Algún proveedor rechazó su clave y fallaron todos | `{ providers: ['openrouter', …] }` |
+| `AI_ALL_FAILED` | Fallaron todos los proveedores por otro motivo | `{ lastError: '<texto técnico>', cause?: { errorCode, errorParams } }` |
+| `AI_TIMEOUT` | Un proveedor agotó el tiempo; suele llegar como `cause` de `AI_ALL_FAILED` | `{ provider: 'openrouter' \| 'gemini' }` |
+
+Las notificaciones de generación llevan además `kind` (`queued`, `requeued`, `generating`, `generated` o `error`), por el que se traduce el título. La migración 55 rellenó ambos campos en los datos anteriores a partir de su texto.
+
+Para añadir un error nuevo:
+
+1. añade el código en `AiErrorCode`, en el backend;
+2. márcalo con `withErrorCode()` donde se lanza el error;
+3. añade el código en `GenerationErrorCode` y en `ERROR_TEXTS`, en el frontend. TypeScript exige que tenga texto.
+
 ## Antecedente (3 de octubre de 2026): Gemini desactivado y cascada en OpenRouter
 
 - **Gemini estuvo desactivado por defecto** porque la cuenta está en el nivel gratuito: 20 peticiones al día por modelo, que se agotaban con dos o tres traducciones.

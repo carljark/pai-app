@@ -15,6 +15,7 @@ import { HistoryTab, Project, normalizeTipoNivel } from '../../../projects/model
 import { ProjectTitleComponent } from '../../../projects/components/project-title/project-title.component';
 import { AiConnectionComponent } from '../ai-connection/ai-connection.component';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
+import { projectErrorText } from '../../../notifications/utils/notification-text';
 
 /** Coincidencia de la búsqueda con título, módulos o estado del proyecto. */
 function matchesSearch(p: Project, q: string): boolean {
@@ -109,6 +110,11 @@ export class PersonalViewComponent implements OnInit {
   /** Nombre del nivel (ciclo o ESO) del proyecto en el idioma activo. */
   levelLabel(project: Project): string {
     return this.niveles.nombreDe(project.tipoNivel, this.layout.language() === 'catalan');
+  }
+
+  /** Error de generación en el idioma activo (traducido por su código). */
+  errorText(project: Project): string | null {
+    return projectErrorText(project, this.trans.t());
   }
 
   getAiProviderLabel(project: Project): string | null {

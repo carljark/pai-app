@@ -178,13 +178,16 @@ describe('RecentActivityModalComponent', () => {
     expect(compiled.textContent).toContain('El modelo IA ha agotado el tiempo de espera');
   });
 
-  it('traduce al catalán el error de clave de API y los títulos fijos del backend', () => {
+  it('traduce al catalán por código el error de clave de API y el título del aviso', () => {
     TestBed.inject(LayoutService).language.set('catalan');
     componentRef.setInput('recentProjects', [
       {
         _id: 'k1',
         status: 'error',
+        kind: 'error',
         title: 'Error de Generación',
+        errorCode: 'AI_INVALID_KEY',
+        errorParams: { providers: ['openrouter'] },
         errorDetail:
           'Fallaron todos los proveedores de IA. La clave de API de OpenRouter no es válida o ha caducado. Avisa al administrador para que la renueve.',
       },

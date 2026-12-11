@@ -2,10 +2,11 @@ import {
   RawNotificationEvent,
   AppNotification,
   DbNotification,
+  GenerationErrorFields,
   UserRef,
 } from '../models/notification.model';
 
-type NotificationMeta = Pick<AppNotification, 'type' | 'title' | 'message'>;
+type NotificationMeta = Pick<AppNotification, 'type' | 'title' | 'message' | 'kind'>;
 type ProgressFields = Pick<
   AppNotification,
   'modules' | 'rasCount' | 'phase' | 'status' | 'generationTimeMs' | 'generationStartedAt'
@@ -32,16 +33,27 @@ function buildCompletedMessage(raw: RawNotificationEvent): string {
   return `El proyecto se ha generado satisfactoriamente${timeNote}.`;
 }
 
+/** `kind` permite traducir el título; `title` y `message` quedan como texto de respaldo. */
+const completedMeta = (raw: RawNotificationEvent): NotificationMeta => ({
+  type: 'COMPLETED',
+  kind: 'generated',
+  title: 'Proyecto Generado',
+  message: buildCompletedMessage(raw),
+});
+
+const errorMeta = (raw: RawNotificationEvent): NotificationMeta => ({
+  type: 'ERROR',
+  kind: 'error',
+  title: 'Error de Generación',
+  message: `Hubo un error al generar tu proyecto:\n${raw.error}`,
+});
+
 function resolveNotificationMeta(raw: RawNotificationEvent): NotificationMeta {
   switch (raw.type) {
     case 'PROJECT_COMPLETED':
-      return { type: 'COMPLETED', title: 'Proyecto Generado', message: buildCompletedMessage(raw) };
+      return completedMeta(raw);
     case 'PROJECT_ERROR':
-      return {
-        type: 'ERROR',
-        title: 'Error de Generación',
-        message: `Hubo un error al generar tu proyecto:\n${raw.error}`,
-      };
+      return errorMeta(raw);
     case 'PROJECT_STATUS':
       return {
         type: 'STATUS',
@@ -81,6 +93,14 @@ function rawErrorDetail(raw: RawNotificationEvent): string | undefined {
   );
 }
 
+/** Código del error de generación: del evento, de su proyecto o de la notificación guardada. */
+function errorCodeFields(source: GenerationErrorFields, project?: GenerationErrorFields) {
+  return {
+    errorCode: source.errorCode || project?.errorCode || undefined,
+    errorParams: source.errorParams || project?.errorParams || undefined,
+  };
+}
+
 function dbProgressFields(db: DbNotification): ProgressFields {
   return {
     modules: db.modules || [],
@@ -111,10 +131,12 @@ export class NotificationMapper {
     return {
       id: db._id?.toString() || db.id || Date.now().toString(),
       type: DB_TYPE_MAP[db.type ?? ''] || 'INFO',
+      kind: db.kind || undefined,
       title: db.title || 'Proyecto Educativo',
       message: db.message || '',
       error: errorDetail,
       errorDetail,
+      ...errorCodeFields(db),
       projectId: db.projectId?.toString(),
       userId: user?._id?.toString() || db.userId?.toString(),
       userName: db.userName || user?.name || 'Profesor',
@@ -138,6 +160,7 @@ export class NotificationMapper {
       ...resolveNotificationMeta(raw),
       error: errorDetail,
       errorDetail,
+      ...errorCodeFields(raw, raw.project),
       projectId: raw.projectId,
       userId:
         user?._id?.toString() || (typeof projectUserId === 'string' ? projectUserId : undefined),

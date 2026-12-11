@@ -92,6 +92,9 @@ export interface Project {
   // Campos opcionales que puede devolver la API (legacy)
   error?: string;
   errorDetail?: string;
+  /** Código estable del error de IA y sus parámetros (tarea 273). */
+  errorCode?: string | null;
+  errorParams?: Record<string, unknown> | null;
   generationTimeMs?: number;
   usedAiProvider?: AIProvider;
   usedModel?: string;

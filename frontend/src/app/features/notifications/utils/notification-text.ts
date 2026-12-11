@@ -1,55 +1,85 @@
 import { fill } from '../../admin/i18n/fill';
 import { NOTIFICATIONS_ES } from '../i18n/notifications.es';
-import { AppNotification } from '../models/notification.model';
+import {
+  AppNotification,
+  GenerationErrorCode,
+  GenerationErrorFields,
+  NotificationKind,
+} from '../models/notification.model';
 
 /**
- * Textos de las notificaciones de generación en el idioma activo.
+ * Textos de las notificaciones de generación en el idioma activo (tareas 269 y 273).
  *
- * El backend guarda y envía los mensajes en castellano. Aquí se reconocen los conocidos
- * (clave de API no válida, fallo de todos los proveedores, tiempo agotado) y se traducen;
- * así también cambian de idioma las notificaciones ya guardadas. Un error técnico
- * desconocido se muestra tal cual.
+ * El backend envía códigos estables (`kind` para el tipo de aviso y `errorCode` + `errorParams`
+ * para los errores de IA) y aquí se traducen. Nunca se compara texto: lo que llega sin código
+ * (un título de proyecto o un error técnico desconocido) se muestra tal cual.
  */
 type NotificationTexts = typeof NOTIFICATIONS_ES;
 
-const ERROR_PREFIX = /^Error al generar el proyecto:\s*/;
-const ALL_FAILED = /^Fallaron todos los proveedores de IA\.\s*/;
-const LAST_ERROR = /^Último error:\s*/;
-const INVALID_KEY = /La clave de API de (\w+) no es válida o ha caducado/g;
-const TIMEOUT = /^Timeout en (\w+)/;
-
-const BACKEND_TITLES: Record<string, keyof NotificationTexts> = {
-  'Proyecto Generado': 'notifTitleGenerated',
-  'Error de Generación': 'notifGenerationErrorTitle',
-  'Generando Proyecto': 'notifTitleGenerating',
-  'Proyecto en Cola': 'notifTitleQueued',
-  'Proyecto en Cola (Reintento)': 'notifTitleRequeued',
+const KIND_TITLES: Record<NotificationKind, keyof NotificationTexts> = {
+  queued: 'notifTitleQueued',
+  requeued: 'notifTitleRequeued',
+  generating: 'notifTitleGenerating',
+  generated: 'notifTitleGenerated',
+  error: 'notifGenerationErrorTitle',
 };
 
-const translateSingleError = (text: string, t: NotificationTexts): string => {
-  const timeout = TIMEOUT.exec(text);
-  return timeout ? fill(t.notifTimeout, { provider: timeout[1]! }) : text;
+const PROVIDER_LABELS: Record<string, string> = { openrouter: 'OpenRouter', gemini: 'Gemini' };
+
+const providerLabel = (provider: unknown): string =>
+  PROVIDER_LABELS[String(provider)] ?? String(provider ?? '');
+
+type ErrorParams = Record<string, unknown>;
+
+const ERROR_TEXTS: Record<GenerationErrorCode, (p: ErrorParams, t: NotificationTexts) => string> = {
+  AI_INVALID_KEY: (p, t) =>
+    (Array.isArray(p['providers']) ? p['providers'] : [])
+      .map((provider) => fill(t.notifInvalidApiKey, { provider: providerLabel(provider) }))
+      .join(' '),
+  AI_TIMEOUT: (p, t) => fill(t.notifTimeout, { provider: providerLabel(p['provider']) }),
+  AI_ALL_FAILED: (p, t) => {
+    const cause = p['cause'] as GenerationErrorFields | undefined;
+    const detail = translateErrorCode(cause, t) ?? String(p['lastError'] ?? '');
+    return `${t.notifAllProvidersFailed} ${fill(t.notifLastError, { detail })}`;
+  },
 };
 
-/** Traduce el detalle de un error de generación enviado por el backend. */
-export function translateErrorDetail(
-  detail: string | null | undefined,
+/** Texto traducido de un código de error, o `null` si no hay código o no se conoce. */
+function translateErrorCode(
+  fields: GenerationErrorFields | null | undefined,
+  t: NotificationTexts,
+): string | null {
+  const render = fields?.errorCode
+    ? ERROR_TEXTS[fields.errorCode as GenerationErrorCode]
+    : undefined;
+  return render ? render(fields?.errorParams ?? {}, t) : null;
+}
+
+/** Error de generación en el idioma activo; sin código conocido, el detalle técnico tal cual. */
+export function translateGenerationError(
+  fields: GenerationErrorFields,
+  fallback: string | null | undefined,
   t: NotificationTexts,
 ): string {
-  if (!detail) return '';
-  const text = detail.replace(ERROR_PREFIX, '').trim();
-  const providers = [...text.matchAll(INVALID_KEY)].map((match) => match[1]!);
-  if (providers.length > 0) {
-    return providers.map((provider) => fill(t.notifInvalidApiKey, { provider })).join(' ');
-  }
-  if (!ALL_FAILED.test(text)) return translateSingleError(text, t);
-  const last = text.replace(ALL_FAILED, '').replace(LAST_ERROR, '');
-  return `${t.notifAllProvidersFailed} ${fill(t.notifLastError, { detail: translateSingleError(last, t) })}`;
+  return translateErrorCode(fields, t) ?? fallback ?? '';
+}
+
+/** Error de un proyecto fallido en el idioma activo, o `null` si no está en error o no hay detalle. */
+export function projectErrorText(
+  project: GenerationErrorFields & { status?: string; errorDetail?: string; error?: string },
+  t: NotificationTexts,
+): string | null {
+  if (project.status !== 'error') return null;
+  return translateGenerationError(project, project.errorDetail || project.error, t) || null;
 }
 
 /** Mensaje del aviso de error de generación. */
 export function generationErrorMessage(notif: AppNotification, t: NotificationTexts): string {
-  const detail = translateErrorDetail(notif.errorDetail || notif.error || notif.message, t);
+  const detail = translateGenerationError(
+    notif,
+    notif.errorDetail || notif.error || notif.message,
+    t,
+  );
   return `${t.notifGenerationErrorIntro}\n${detail}`;
 }
 
@@ -64,12 +94,11 @@ export function completedMessage(notif: AppNotification, t: NotificationTexts): 
   return fill(t.notifCompletedAt, { start, time });
 }
 
-/** Traduce los títulos fijos que pone el backend; el resto (títulos de proyecto) no cambia. */
+/** Título por el tipo de aviso; sin tipo conocido (p. ej. el título de un proyecto), tal cual. */
 export function translateNotificationTitle(
-  title: string | undefined,
+  item: { kind?: string | null; title?: string },
   t: NotificationTexts,
 ): string {
-  if (!title) return '';
-  const key = BACKEND_TITLES[title];
-  return key ? t[key] : title;
+  const key = item.kind ? KIND_TITLES[item.kind as NotificationKind] : undefined;
+  return key ? t[key] : item.title || '';
 }

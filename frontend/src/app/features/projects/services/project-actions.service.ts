@@ -7,6 +7,7 @@ import { buildViewUrl } from '../../../services/view-route';
 import { GenerationNoticesService } from '../../notifications/services/generation-notices.service';
 import { Project, resolveProjectContent } from '../models/project.model';
 import { ProjectsFacade } from './projects.facade';
+import { projectErrorText } from '../../notifications/utils/notification-text';
 
 const serverMessage = (err: HttpErrorResponse, fallback: string): string =>
   err.error?.error || err.error?.message || err.message || fallback;
@@ -47,8 +48,8 @@ export class ProjectActionsService {
   /** Abre un proyecto en el taller; `pushHistory: false` cuando ya lo indica la URL (atrás/adelante). */
   viewPastProject(project: Project, pushHistory = true): void {
     if (project.status === 'error') {
-      const err = project.errorDetail || project.error || 'Error desconocido';
-      this.dialogs.showError(this.trans.t().viewError || 'Error de Generación', err);
+      const t = this.trans.t();
+      this.dialogs.showError(t.viewError, projectErrorText(project, t) || t.modalUnknownError);
       return;
     }
     this.projects.currentProjectId.set(project._id);

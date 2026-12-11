@@ -55,9 +55,9 @@
       </div>
     }
 
-    @if (project().status === 'error' && (project().errorDetail || project().error)) {
+    @if (errorText(); as error) {
       <div class="history-project-card__error">
-        ⚠️ Error: {{ project().errorDetail || project().error }}
+        ⚠️ Error: {{ error }}
       </div>
     }
   </div>

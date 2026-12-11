@@ -4,6 +4,7 @@ import { AppFacade } from '../../../../app.facade';
 import { ProjectsFacade } from '../../../projects/services/projects.facade';
 import { AuthFacade } from '../../../auth/services/auth.facade';
 import { TranslationService } from '../../../../services/translation.service';
+import { NOTIFICATIONS_ES } from '../../../notifications/i18n/notifications.es';
 import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -27,6 +28,7 @@ describe('HistoryProjectCardComponent', () => {
     untitledProject: 'Proyecto sin título',
     generatorCollaboratorsLabel: 'Compartir con (opcional)',
     generatorCollaboratorsEmpty: 'No hay otros usuarios disponibles.',
+    ...NOTIFICATIONS_ES,
   };
 
   const baseProject = {
@@ -241,5 +243,21 @@ describe('HistoryProjectCardComponent', () => {
     });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Solo error');
+  });
+
+  it('should translate the error by its code', () => {
+    fixture.componentRef.setInput('project', {
+      ...baseProject,
+      status: 'error',
+      errorCode: 'AI_INVALID_KEY',
+      errorParams: { providers: ['openrouter'] },
+      errorDetail: 'Fallaron todos los proveedores de IA. La clave de API de OpenRouter…',
+    });
+    fixture.detectChanges();
+    const expected = fixture.componentInstance.trans
+      .t()
+      .notifInvalidApiKey.replace('{provider}', 'OpenRouter');
+    expect(fixture.nativeElement.textContent).toContain(expected);
+    expect(fixture.nativeElement.textContent).not.toContain('Fallaron todos');
   });
 });

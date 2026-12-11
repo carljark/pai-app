@@ -644,6 +644,19 @@ describe('AppFacade', () => {
       expect(layoutServiceMock.switchView).not.toHaveBeenCalled();
     });
 
+    it('should translate the error of a failed project by its code', () => {
+      facade.viewPastProject(
+        asProject({
+          _id: 'err-4',
+          status: 'error',
+          errorCode: 'AI_TIMEOUT',
+          errorParams: { provider: 'gemini' },
+          errorDetail: 'Timeout en Gemini (20m)',
+        }),
+      );
+      expect(facade.errorMessage()).toBe('Gemini no respondió a tiempo.');
+    });
+
     it('should use project.error when the project has no errorDetail', () => {
       facade.viewPastProject(asProject({ _id: 'err-3', status: 'error', error: 'Cuota agotada' }));
 

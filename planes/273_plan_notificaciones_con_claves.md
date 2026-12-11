@@ -1,7 +1,7 @@
 # Plan 273: Notificaciones y errores de generación con claves en lugar de texto
 
 > **Fecha:** 11 de diciembre de 2026
-> **Estado:** Aprobado
+> **Estado:** Implementado (tarea 273)
 > **Partes afectadas:** backend / frontend / migraciones / despliegue
 
 ---

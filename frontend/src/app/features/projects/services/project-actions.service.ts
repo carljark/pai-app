@@ -8,8 +8,8 @@ import { GenerationNoticesService } from '../../notifications/services/generatio
 import { Project, resolveProjectContent } from '../models/project.model';
 import { ProjectsFacade } from './projects.facade';
 
-const serverMessage = (err: HttpErrorResponse): string =>
-  err.error?.error || err.error?.message || err.message || 'Error desconocido';
+const serverMessage = (err: HttpErrorResponse, fallback: string): string =>
+  err.error?.error || err.error?.message || err.message || fallback;
 
 /**
  * Acciones sobre proyectos ya creados: abrir (también el que pide la URL), borrar, copiar y
@@ -103,15 +103,14 @@ export class ProjectActionsService {
     this.notices.forgetCompleted(project?._id);
     this.projects.retryProject(project._id).subscribe({
       next: () => {
-        this.dialogs.showInfo(
-          'Proyecto en Cola',
-          'El proyecto ha sido vuelto a poner en la cola de generación.',
-        );
+        const t = this.trans.t();
+        this.dialogs.showInfo(t.modalProjectQueued, t.modalRetryQueuedDesc);
         this.projects.loadHistory();
       },
       error: (err) => {
         console.error('Error al reintentar proyecto:', err);
-        this.dialogs.showError('Error al Reintentar', serverMessage(err));
+        const t = this.trans.t();
+        this.dialogs.showError(t.modalRetryError, serverMessage(err, t.modalUnknownError));
       },
     });
   }

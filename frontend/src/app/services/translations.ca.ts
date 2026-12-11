@@ -186,6 +186,9 @@ export const TRANSLATIONS_CA = {
   modalProjectQueued: 'Projecte a la Cua',
   modalProjectQueuedDesc:
     "El teu projecte s'ha posat a la cua de generació. S'està processant en segon pla.\n\nPots veure'n l'estat des del botó de notificacions o l'arxiu.",
+  modalRetryQueuedDesc: "El projecte s'ha tornat a posar a la cua de generació.",
+  modalRetryError: 'Error en Reintentar',
+  modalUnknownError: 'Error desconegut',
   toastProjectQueued: 'Projecte posat a la cua',
   toastProjectCloned: 'Projecte copiat',
   modalCloneError: 'Error en copiar el projecte',

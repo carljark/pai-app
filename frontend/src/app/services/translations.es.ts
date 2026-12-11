@@ -185,6 +185,9 @@ export const TRANSLATIONS_ES = {
   modalProjectQueued: 'Proyecto en Cola',
   modalProjectQueuedDesc:
     'Tu proyecto ha sido puesto en la cola de generación. Se está procesando en segundo plano.\n\nPuedes ver su estado desde el botón de notificaciones o el historial.',
+  modalRetryQueuedDesc: 'El proyecto ha sido vuelto a poner en la cola de generación.',
+  modalRetryError: 'Error al Reintentar',
+  modalUnknownError: 'Error desconocido',
   toastProjectQueued: 'Proyecto puesto en cola',
   toastProjectCloned: 'Proyecto copiado',
   modalCloneError: 'Error al copiar el proyecto',

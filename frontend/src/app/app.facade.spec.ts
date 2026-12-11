@@ -13,6 +13,7 @@ import { NivelesService } from './services/niveles.service';
 import { signal } from '@angular/core';
 import { of, Subject, throwError } from 'rxjs';
 import { TRANSLATIONS_ES } from './services/translations.es';
+import { TRANSLATIONS_CA } from './services/translations.ca';
 import { Project } from './features/projects/models/project.model';
 
 // Los tests usan proyectos parciales (incluidos formatos legacy de la API)
@@ -753,6 +754,21 @@ describe('AppFacade', () => {
 
       expect(facade.errorMessage()).toBe('Error desconocido');
       expect(facade.showErrorModal()).toBe(true);
+      consoleSpy.mockRestore();
+    });
+
+    it('should show the retry texts in Catalan', () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      translationServiceMock.t.mockReturnValue(TRANSLATIONS_CA);
+      projectsFacadeMock.retryProject.mockReturnValue(of({ message: 'ok' }));
+      facade.retryProject(asProject({ _id: 'proj-ca' }));
+      expect(facade.infoTitle()).toBe('Projecte a la Cua');
+      expect(facade.infoMessage()).toBe("El projecte s'ha tornat a posar a la cua de generació.");
+
+      projectsFacadeMock.retryProject.mockReturnValue(throwError(() => ({})));
+      facade.retryProject(asProject({ _id: 'proj-ca' }));
+      expect(facade.errorTitle()).toBe('Error en Reintentar');
+      expect(facade.errorMessage()).toBe('Error desconegut');
       consoleSpy.mockRestore();
     });
 

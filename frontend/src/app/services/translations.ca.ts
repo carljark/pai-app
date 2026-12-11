@@ -57,8 +57,8 @@ export const TRANSLATIONS_CA = {
   generatorCollaboratorsLabel: 'Compartir amb (opcional)',
   generatorCollaboratorsSelected: 'seleccionats',
   generatorCollaboratorsEmpty: 'No hi ha altres usuaris disponibles.',
-  aiGemini: 'Primari',
-  aiOpenRouter: 'Secundari',
+  aiGemini: 'Secundari',
+  aiOpenRouter: 'Primari',
   generatorExtraInstructionsLabel: 'Instruccions addicionals per a la IA',
   generatorExtraInstructionsOptional: '(Opcional)',
   generatorExtraInstructionsPlaceholder:

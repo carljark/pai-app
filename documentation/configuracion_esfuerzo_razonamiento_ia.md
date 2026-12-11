@@ -9,9 +9,17 @@ Las peticiones a modelos compatibles se configuran para usar un esfuerzo de razo
 
 El ajuste afecta al razonamiento interno del modelo; la aplicación sigue mostrando y almacenando el contenido final, no la traza de razonamiento.
 
-## Estado actual (3 de octubre de 2026): Gemini desactivado y cascada en OpenRouter
+## Estado actual (11 de diciembre de 2026): OpenRouter principal y Gemini de respaldo
 
-- **Gemini está desactivado por defecto** porque la cuenta está en el nivel gratuito: 20 peticiones al día por modelo, que se agotaban con dos o tres traducciones.
+- **OpenRouter es el proveedor principal** (tarea 271) y **Gemini está activado como respaldo** en producción (`GEMINI_ENABLED=true` en el `.env` del EC2).
+  - `resolveProvider()` solo devuelve `gemini` si se pide expresamente y está activado; en cualquier otro caso, `openrouter`. `generateAiContentWithFallback` y la cola usan OpenRouter si no se indica proveedor, y el modelo `Project` tiene `aiProvider: 'openrouter'` por defecto.
+  - El catálogo (`AI_PROVIDER_CATALOG`) y los selectores del generador y del taller ponen OpenRouter primero, el frontend lo selecciona por defecto y las etiquetas son «Primario» para OpenRouter y «Secundario» para Gemini (también en el registro de actividad del administrador).
+  - Orden efectivo: cascada de OpenRouter → Gemini (`gemini-3.6-flash`). Gemini solo se usa si falla toda la cascada de OpenRouter, así que la cuota gratuita de 20 peticiones al día basta como respaldo ocasional.
+  - Un proyecto antiguo guardado con `aiProvider: 'gemini'` se genera con Gemini primero si se reencola sin indicar proveedor; los reintentos y traducciones desde la interfaz envían el proveedor seleccionado (OpenRouter por defecto).
+
+## Antecedente (3 de octubre de 2026): Gemini desactivado y cascada en OpenRouter
+
+- **Gemini estuvo desactivado por defecto** porque la cuenta está en el nivel gratuito: 20 peticiones al día por modelo, que se agotaban con dos o tres traducciones.
   - Con Gemini desactivado (`isGeminiEnabled()` en `backend/src/data/ai-models.ts`), `GET /api/ai/models` solo ofrece OpenRouter.
   - `resolveProvider()` convierte en `openrouter` cualquier petición o proyecto guardado con `gemini`, y `modelFitsProvider()` descarta los modelos de Gemini (los de OpenRouter llevan prefijo `organización/`).
   - El frontend solo muestra los proveedores del catálogo y cambia la selección si la actual no está disponible.

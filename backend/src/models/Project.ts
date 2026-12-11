@@ -77,7 +77,7 @@ const ProjectSchema = new mongoose.Schema({
   errorDetail: String,
   generationStartedAt: Date,
   generationTimeMs: Number,
-  aiProvider: { type: String, enum: ['gemini', 'openrouter'], default: 'gemini' },
+  aiProvider: { type: String, enum: ['gemini', 'openrouter'], default: 'openrouter' },
   aiModel: String,
   aiPromptChars: Number,
   aiInstructionChars: Number,

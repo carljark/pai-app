@@ -1,6 +1,7 @@
 import { Project } from '../models/Project';
 import { ActivityLog } from '../models/ActivityLog';
 import { generateAiContentWithFallback } from '../services/ai.service';
+import { resolveProvider } from '../data/ai-models';
 import { generateProjectBySections, isSectionedGenerationEnabled } from './sectioned-generation.service';
 import { sendToUser } from './sse.service';
 import { syncProjectNotification, toProjectSummary } from './notification.service';
@@ -31,7 +32,7 @@ async function saveProjectSuccess(
   cascadeLog?: string[]
 ) {
   const modelNote = model ? ` | modelo: ${model}` : '';
-  const providerNote = fallbackUsed ? `(fallback: ${project.usedAiProvider}${modelNote})` : `(${project.usedAiProvider || 'gemini'}${modelNote})`;
+  const providerNote = fallbackUsed ? `(fallback: ${project.usedAiProvider}${modelNote})` : `(${project.usedAiProvider || 'openrouter'}${modelNote})`;
   console.log(`[Queue/AI] Proyecto "${project.title}" (${project._id}) generado por ${providerNote} en ${generationTimeMs}ms.`);
   project.status = 'borrador';
   project.phase = undefined;
@@ -177,7 +178,7 @@ async function startProjectGeneration(project: any) {
 function generateProjectContent(project: any, notifyPhase: ReturnType<typeof createPhaseNotifier>) {
   const prompt = project.aiPrompt || '';
   const instruction = project.aiInstruction || '';
-  const provider = project.aiProvider || 'gemini';
+  const provider = resolveProvider(project.aiProvider);
   if (!isSectionedGenerationEnabled()) {
     return generateAiContentWithFallback(prompt, instruction, provider, notifyPhase, project.aiModel);
   }

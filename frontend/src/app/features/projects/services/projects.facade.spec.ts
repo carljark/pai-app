@@ -234,8 +234,8 @@ describe('ProjectsFacade', () => {
       modules: ['ModA'],
       tipoNivel: 'FP_BASICA',
       language: 'castellano',
-      aiProvider: 'gemini',
-      aiModel: 'gemini-3.6-flash',
+      aiProvider: 'openrouter',
+      aiModel: 'deepseek/deepseek-v4.1-flash',
       courseLevel: '2º',
       title: 'Custom Title',
     });
@@ -516,8 +516,8 @@ describe('ProjectsFacade', () => {
       projectId: expect.any(String),
       context: 'full text',
       instruction: 'rewrite this',
-      aiProvider: 'gemini',
-      aiModel: 'gemini-3.6-flash',
+      aiProvider: 'openrouter',
+      aiModel: 'deepseek/deepseek-v4.1-flash',
     });
     req1.flush({});
 
@@ -796,8 +796,8 @@ describe('ProjectsFacade', () => {
         projectId: expect.any(String),
         context: 'original content',
         instruction: 'make it better',
-        aiProvider: 'gemini',
-        aiModel: 'gemini-3.6-flash',
+        aiProvider: 'openrouter',
+        aiModel: 'deepseek/deepseek-v4.1-flash',
       });
       req.flush('rewritten content');
 
@@ -1398,8 +1398,9 @@ describe('ProjectsFacade', () => {
 
     it('should expose availableModels from the backend catalog', () => {
       expect(typeof facade.availableModels).toBe('function');
-      expect(facade.availableModels()[0].value).toBe('gemini-3.6-flash');
-      expect(facade.selectedModel()).toBe('gemini-3.6-flash');
+      // Se filtran por el proveedor seleccionado: OpenRouter, el principal
+      expect(facade.availableModels()[0].value).toBe('deepseek/deepseek-v4.1-flash');
+      expect(facade.selectedModel()).toBe('deepseek/deepseek-v4.1-flash');
     });
 
     it('should switch to the first available provider when Gemini is disabled', () => {
@@ -1429,7 +1430,7 @@ describe('ProjectsFacade', () => {
       (facade as any).loadAiModels();
       httpMock.expectOne('/api/ai/models').flush({});
       expect(facade.availableProviders()).toEqual([]);
-      expect(facade.selectedAi()).toBe('gemini');
+      expect(facade.selectedAi()).toBe('openrouter');
     });
 
     it('should compute matchingProjects for the current selection', () => {

@@ -176,7 +176,24 @@ describe('AI Service', () => {
     await expect(generateOpenRouterContent('p', 'i')).rejects.toThrow('Respuesta vacía');
   });
 
-  it('generateAiContentWithFallback debería usar Gemini por defecto sin fallback si tiene éxito', async () => {
+  it('generateAiContentWithFallback sin proveedor usa OpenRouter primero aunque Gemini esté activado', async () => {
+    process.env.OPENROUTER_API_KEY = 'test_key';
+    const previousGemini = process.env.GEMINI_ENABLED;
+    process.env.GEMINI_ENABLED = 'true';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ model: DEFAULT_OPENROUTER_MODEL, choices: [{ message: { content: 'Principal' } }] })
+    }));
+
+    const res = await generateAiContentWithFallback('p', 'i');
+    if (previousGemini === undefined) delete process.env.GEMINI_ENABLED;
+    else process.env.GEMINI_ENABLED = previousGemini;
+    expect(res.provider).toBe('openrouter');
+    expect(res.fallbackUsed).toBe(false);
+    expect(res.text).toBe('Principal');
+  });
+
+  it('generateAiContentWithFallback debería usar Gemini si se pide expresamente y tiene éxito', async () => {
     const res = await generateAiContentWithFallback('p', 'i', 'gemini');
     expect(res.provider).toBe('gemini');
     expect(res.fallbackUsed).toBe(false);
@@ -362,9 +379,10 @@ describe('AI Service - Gemini desactivado y peticiones sin razonamiento', () => 
     expect(resolveProvider('gemini')).toBe('openrouter');
 
     process.env.GEMINI_ENABLED = 'true';
-    expect(getEnabledProviderCatalog().map(p => p.value)).toEqual(['gemini', 'openrouter']);
+    // OpenRouter es el principal: va primero y es el proveedor si no se pide Gemini expresamente
+    expect(getEnabledProviderCatalog().map(p => p.value)).toEqual(['openrouter', 'gemini']);
     expect(resolveProvider('gemini')).toBe('gemini');
-    expect(resolveProvider(undefined)).toBe('gemini');
+    expect(resolveProvider(undefined)).toBe('openrouter');
     expect(resolveProvider('openrouter')).toBe('openrouter');
     expect(modelFitsProvider('openrouter', 'openai/gpt-6-luna')).toBe(true);
     expect(modelFitsProvider('gemini', 'openai/gpt-6-luna')).toBe(false);

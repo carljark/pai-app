@@ -65,8 +65,8 @@ export class GeneratorViewComponent {
   /** Solo los proveedores que ofrece el backend (Gemini puede estar desactivado). */
   aiOptions = computed<SelectOption[]>(() =>
     [
-      { value: 'gemini', label: this.trans.t().aiGemini },
       { value: 'openrouter', label: this.trans.t().aiOpenRouter },
+      { value: 'gemini', label: this.trans.t().aiGemini },
     ].filter((option) => this.projects.availableProviders().includes(option.value as AIProvider)),
   );
 

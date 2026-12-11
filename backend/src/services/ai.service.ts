@@ -391,7 +391,7 @@ const providerOrder = (preferred: 'gemini' | 'openrouter'): Array<'gemini' | 'op
 export const generateAiContentWithFallback = async (
   userPrompt: string,
   systemInstruction: string,
-  preferredProvider: 'gemini' | 'openrouter' = 'gemini',
+  preferredProvider: 'gemini' | 'openrouter' = 'openrouter',
   onPhaseChange?: PhaseCallback,
   preferredModel?: string,
   options: AiRequestOptions = {}

@@ -56,8 +56,8 @@ export const TRANSLATIONS_ES = {
   generatorCollaboratorsLabel: 'Compartir con (opcional)',
   generatorCollaboratorsSelected: 'seleccionados',
   generatorCollaboratorsEmpty: 'No hay otros usuarios disponibles.',
-  aiGemini: 'Primario',
-  aiOpenRouter: 'Secundario',
+  aiGemini: 'Secundario',
+  aiOpenRouter: 'Primario',
   generatorExtraInstructionsLabel: 'Instrucciones adicionales para la IA',
   generatorExtraInstructionsOptional: '(Opcional)',
   generatorExtraInstructionsPlaceholder:

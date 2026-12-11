@@ -243,7 +243,8 @@ describe('Queue Service', () => {
 
     expect(sections).not.toHaveBeenCalled();
     expect(single).toHaveBeenCalledTimes(1);
-    expect(single).toHaveBeenCalledWith('prompt', 'instruction', 'gemini', expect.any(Function), undefined);
+    // Sin aiProvider guardado se usa OpenRouter, el proveedor principal
+    expect(single).toHaveBeenCalledWith('prompt', 'instruction', 'openrouter', expect.any(Function), undefined);
     expect(mockProject.status).toBe('borrador');
   });
 

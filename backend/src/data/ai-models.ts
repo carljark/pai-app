@@ -52,8 +52,9 @@ export const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
 export const DEFAULT_OPENROUTER_MODEL = 'deepseek/deepseek-v4.1-flash';
 
 export const AI_PROVIDER_CATALOG: AiProviderCatalog[] = [
-  { value: 'gemini', label: 'Gemini', defaultModel: DEFAULT_GEMINI_MODEL },
-  { value: 'openrouter', label: 'OpenRouter', defaultModel: DEFAULT_OPENROUTER_MODEL }
+  // OpenRouter primero: es el proveedor principal y el que el frontend selecciona por defecto
+  { value: 'openrouter', label: 'OpenRouter', defaultModel: DEFAULT_OPENROUTER_MODEL },
+  { value: 'gemini', label: 'Gemini', defaultModel: DEFAULT_GEMINI_MODEL }
 ];
 
 /**
@@ -69,9 +70,9 @@ export const getEnabledProviderCatalog = (): AiProviderCatalog[] =>
 export const getEnabledModels = (): AiModelCatalogEntry[] =>
   AI_AVAILABLE_MODELS.filter(m => m.provider !== 'gemini' || isGeminiEnabled());
 
-/** Proveedor efectivo de una petición: OpenRouter si se pide o si Gemini está desactivado. */
+/** Proveedor efectivo: OpenRouter es el principal; Gemini solo si se pide expresamente y está activado. */
 export const resolveProvider = (value: unknown): AiProviderId =>
-  value === 'openrouter' || !isGeminiEnabled() ? 'openrouter' : 'gemini';
+  value === 'gemini' && isGeminiEnabled() ? 'gemini' : 'openrouter';
 
 /** Los modelos de OpenRouter llevan prefijo de organización (`openai/…`); los de Gemini, no. */
 export const modelFitsProvider = (provider: AiProviderId, model: string): boolean =>

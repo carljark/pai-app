@@ -54,7 +54,7 @@ export class ProjectsFacade {
   // STATE - Generador
   // ============================================
   methodology = signal<string>(METHODOLOGY_OPTIONS[0].value);
-  selectedAi = signal<AIProvider>('gemini');
+  selectedAi = signal<AIProvider>('openrouter');
   selectedModel = signal<string>('');
   extraInstructions = signal<string>('');
   isGenerating = signal<boolean>(false);

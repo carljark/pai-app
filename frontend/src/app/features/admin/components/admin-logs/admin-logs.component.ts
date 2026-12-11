@@ -32,8 +32,8 @@ export class AdminLogsComponent {
 
   getLogProviderLabel(log: ActivityLog): string | null {
     const p = log.details?.provider || log.projectId?.usedAiProvider;
-    if (p === 'openrouter') return this.t().adminProviderSecondary;
-    if (p === 'gemini') return this.t().adminProviderPrimary;
+    if (p === 'openrouter') return this.t().adminProviderPrimary;
+    if (p === 'gemini') return this.t().adminProviderSecondary;
     return null;
   }
 

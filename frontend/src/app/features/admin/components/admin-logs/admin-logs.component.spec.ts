@@ -137,7 +137,7 @@ describe('AdminLogsComponent', () => {
     expect(component.getLogModel(asLog({}))).toBeNull();
     expect(
       component.getLogProviderLabel(asLog({ projectId: { usedAiProvider: 'openrouter' } })),
-    ).toBe('Secundario');
+    ).toBe('Primario');
     expect(component.getLogProviderLabel(asLog({ details: { provider: 'other' } }))).toBeNull();
   });
 

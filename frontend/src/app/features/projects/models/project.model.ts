@@ -219,8 +219,8 @@ export const METHODOLOGY_OPTIONS: MethodologyOption[] = [
 ];
 
 export const AI_PROVIDER_OPTIONS: { value: AIProvider; label: string }[] = [
-  { value: 'gemini', label: 'Gemini' },
   { value: 'openrouter', label: 'OpenRouter' },
+  { value: 'gemini', label: 'Gemini' },
 ];
 
 export interface AiModelOptionDto {

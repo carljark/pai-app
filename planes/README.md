@@ -4,6 +4,9 @@ Planes escritos con la skill `proponer-cambio` antes de implementar una tarea gr
 
 ## Planes
 
+- **[273 — Notificaciones y errores de generación con claves en lugar de texto](273_plan_notificaciones_con_claves.md)** · _Aprobado_  
+  El backend guarda y envía códigos estables (`kind`, `errorCode` + parámetros) y el frontend traduce solo por código; una migración rellena los datos antiguos y desaparece la comparación de texto en castellano.
+
 - **[260 — Aplicar las sugerencias de la revisión con IA](260_plan_aplicar_sugerencias_revision.md)** · _Implementado (tarea 260)_  
   Botones «Aplicar» por sugerencia y «Aplicar todas» por aspecto: la IA reescribe solo el apartado afectado y el cambio entra en el editor del taller (se puede deshacer), con la sugerencia marcada como aplicada.
 

@@ -3,8 +3,8 @@ import { ActivityLog } from '../models/ActivityLog';
 import { generateAiContentWithFallback } from '../services/ai.service';
 import { resolveProvider } from '../data/ai-models';
 import { generateProjectBySections, isSectionedGenerationEnabled } from './sectioned-generation.service';
-import { sendToUser } from './sse.service';
-import { syncProjectNotification, toProjectSummary } from './notification.service';
+import { errorCodeOf } from './ai-error-code';
+import { createPhaseNotifier, notifyGenerationStarted, notifyProjectError, notifyProjectSuccess } from './queue-notifications';
 
 let isProcessing = false;
 
@@ -61,18 +61,6 @@ async function saveProjectSuccess(
   }).save();
 }
 
-async function notifyProjectSuccess(project: any, generationTimeMs: number) {
-  const userId = project.userId?.toString();
-  if (userId) {
-    sendToUser(userId, { type: 'PROJECT_COMPLETED', projectId: project._id, project: toProjectSummary(project), status: project.status, generationTimeMs });
-  }
-  await syncProjectNotification(project, {
-    type: 'PROJECT_COMPLETED',
-    title: 'Proyecto Generado',
-    message: `El proyecto se ha generado satisfactoriamente (${(generationTimeMs / 1000).toFixed(1)}s).`
-  });
-}
-
 async function handleProjectSuccess(
   project: any,
   text: string,
@@ -101,6 +89,9 @@ async function saveProjectError(project: any, error: any, generationTimeMs: numb
   project.phase = undefined;
   project.generationTimeMs = generationTimeMs;
   project.errorDetail = error?.message || error?.toString();
+  const code = errorCodeOf(error);
+  project.errorCode = code?.errorCode;
+  project.errorParams = code?.errorParams;
   project.errorCascadeLog = formatCascadeLog(error);
   project.updatedAt = new Date();
   await project.save();
@@ -119,35 +110,9 @@ async function saveProjectError(project: any, error: any, generationTimeMs: numb
   }).save();
 }
 
-async function notifyProjectError(project: any, generationTimeMs: number) {
-  const userId = project.userId?.toString();
-  if (userId) {
-    sendToUser(userId, { type: 'PROJECT_ERROR', projectId: project._id, error: project.errorDetail, generationTimeMs });
-  }
-  await syncProjectNotification(project, {
-    type: 'PROJECT_ERROR',
-    title: 'Error de Generación',
-    message: `Error al generar el proyecto: ${project.errorDetail}`,
-    errorDetail: project.errorDetail
-  });
-}
-
 async function handleProjectError(project: any, error: any, generationTimeMs: number) {
   await saveProjectError(project, error, generationTimeMs);
   await notifyProjectError(project, generationTimeMs);
-}
-
-function createPhaseNotifier(project: any) {
-  return async (phase: 'analizando' | 'reintentando', provider: string) => {
-    project.phase = phase;
-    const msg = phase === 'reintentando' ? `Reintentando con ${provider}...` : 'Analizando...';
-    await syncProjectNotification(project, {
-      type: 'PROJECT_STATUS',
-      title: 'Generando Proyecto',
-      message: msg,
-      phase
-    });
-  };
 }
 
 async function startProjectGeneration(project: any) {
@@ -155,23 +120,7 @@ async function startProjectGeneration(project: any) {
   project.phase = 'analizando';
   project.generationStartedAt = new Date();
   await project.save();
-
-  const userId = project.userId?.toString();
-  if (userId) {
-    sendToUser(userId, {
-      type: 'PROJECT_STATUS',
-      projectId: project._id,
-      status: 'generando',
-      phase: 'analizando',
-      generationStartedAt: project.generationStartedAt
-    });
-  }
-  await syncProjectNotification(project, {
-    type: 'PROJECT_STATUS',
-    title: 'Generando Proyecto',
-    message: 'Analizando...',
-    phase: 'analizando'
-  });
+  await notifyGenerationStarted(project);
 }
 
 /** Por partes (esqueleto + partes en paralelo) salvo que `SECTIONED_GENERATION=false`. */

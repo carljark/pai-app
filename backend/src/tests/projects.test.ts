@@ -5,6 +5,7 @@ import { connectDB, closeDB, clearDB } from './testSetup';
 import { createTestUser } from './testUtils';
 import mongoose from 'mongoose';
 import { Project } from '../models/Project';
+import { Notification } from '../models/Notification';
 import { ActivityLog } from '../models/ActivityLog';
 import { FpbMatch } from '../models/FpbMatch';
 import { CE } from '../models/CE';
@@ -497,9 +498,15 @@ describe('Projects Endpoints', () => {
         userId: user._id,
         status: 'error',
         errorDetail: 'Timeout en IA',
+        errorCode: 'AI_TIMEOUT',
+        errorParams: { provider: 'openrouter' },
         tipoNivel: 'FP_BASICA',
         modules: ['M1']
       }).save();
+      await Notification.create({
+        projectId: proj._id, type: 'PROJECT_ERROR', kind: 'error', title: 'Error de Generación', message: 'x',
+        status: 'error', errorCode: 'AI_TIMEOUT', errorParams: { provider: 'openrouter' }
+      });
 
       const res = await request(app)
         .post(`/api/projects/${proj._id}/retry`)
@@ -508,6 +515,12 @@ describe('Projects Endpoints', () => {
       expect(res.status).toBe(200);
       expect(res.body.project.status).toBe('en_cola');
       expect(res.body.project.errorDetail).toBeUndefined();
+      expect(res.body.project.errorCode).toBeUndefined();
+      // Tarea 273: la notificación pasa a «reencolado» y pierde el código del error anterior
+      const notif = (await Notification.findOne({ projectId: proj._id, recipientId: null }).lean()) as any;
+      expect(notif.kind).toBe('requeued');
+      expect(notif.errorCode).toBeNull();
+      expect(notif.errorParams).toBeNull();
     });
 
     it('debería devolver 404 si el proyecto no existe', async () => {

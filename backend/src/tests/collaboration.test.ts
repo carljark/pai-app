@@ -225,7 +225,7 @@ describe('Invitaciones a colaborar', () => {
 
     const others = (await request(app).get('/api/notifications').set(auth(other.token))).body;
     expect(others.some((n: any) => n.type === 'PROJECT_INVITATION')).toBe(false);
-    expect(others.some((n: any) => n.title === 'Proyecto en Cola')).toBe(true);
+    expect(others.some((n: any) => n.title === 'Proyecto en Cola' && n.kind === 'queued')).toBe(true);
   });
 
   it('añadir un colaborador después lo notifica una sola vez y quitarlo retira la invitación', async () => {

@@ -17,6 +17,10 @@ const NotificationSchema = new mongoose.Schema({
   generationTimeMs: { type: Number },
   generationStartedAt: { type: Date },
   errorDetail: { type: String },
+  /** Tarea 273: el frontend traduce por estos códigos, no por `title`/`errorDetail`. */
+  kind: { type: String }, // 'queued' | 'requeued' | 'generating' | 'generated' | 'error'
+  errorCode: { type: String }, // 'AI_INVALID_KEY' | 'AI_ALL_FAILED' | 'AI_TIMEOUT'
+  errorParams: { type: mongoose.Schema.Types.Mixed },
   readBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

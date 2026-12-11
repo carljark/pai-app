@@ -75,6 +75,9 @@ const ProjectSchema = new mongoose.Schema({
   aiInstruction: String,
   extraInstructions: String,
   errorDetail: String,
+  /** Código estable del error de IA y sus parámetros (tarea 273); el frontend traduce por él. */
+  errorCode: String,
+  errorParams: mongoose.Schema.Types.Mixed,
   generationStartedAt: Date,
   generationTimeMs: Number,
   aiProvider: { type: String, enum: ['gemini', 'openrouter'], default: 'openrouter' },

@@ -397,6 +397,7 @@ En el documento generado, incluye obligatoriamente un apartado o epígrafe inici
 
     await syncProjectNotification(savedProject, {
       type: 'PROJECT_STATUS',
+      kind: 'queued',
       title: 'Proyecto en Cola',
       message: 'Proyecto añadido a la cola de generación',
       userName: req.user?.name,
@@ -596,6 +597,8 @@ async function reenqueueProject(project: any, userName?: string, aiProvider?: st
   }
   project.status = 'en_cola';
   project.errorDetail = undefined;
+  project.errorCode = undefined;
+  project.errorParams = undefined;
   project.generationStartedAt = undefined;
   project.generationTimeMs = undefined;
   project.updatedAt = new Date();
@@ -603,6 +606,7 @@ async function reenqueueProject(project: any, userName?: string, aiProvider?: st
 
   await syncProjectNotification(project, {
     type: 'PROJECT_STATUS',
+    kind: 'requeued',
     title: 'Proyecto en Cola (Reintento)',
     message: 'Proyecto reencolado para su generación.',
     userName,

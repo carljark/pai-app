@@ -127,7 +127,9 @@ describe('Queue Service', () => {
       .mockResolvedValueOnce(null);
       
     vi.spyOn(aiService, 'generateAiContentWithFallback').mockRejectedValue(Object.assign(new Error('AI failed'), {
-      cascadeLog: ['gemini-3.8-flash: HTTP 503', 'gemini-3.7-flash: HTTP 503']
+      cascadeLog: ['gemini-3.8-flash: HTTP 503', 'gemini-3.7-flash: HTTP 503'],
+      errorCode: 'AI_ALL_FAILED',
+      errorParams: { lastError: 'HTTP 503' }
     }));
     vi.spyOn(ActivityLog.prototype, 'save').mockImplementation(function (this: any) {
       if (this.action === 'ERROR_GENERATE_PROJECT') {
@@ -144,6 +146,9 @@ describe('Queue Service', () => {
 
     expect(mockProject.status).toBe('error');
     expect((mockProject as any).errorDetail).toBe('AI failed');
+    // Tarea 273: el código estable se guarda y viaja en el SSE para que el frontend lo traduzca
+    expect((mockProject as any).errorCode).toBe('AI_ALL_FAILED');
+    expect((mockProject as any).errorParams).toEqual({ lastError: 'HTTP 503' });
     // El esquema guarda la cascada como String: un array hacía fallar el save() real
     expect((mockProject as any).errorCascadeLog).toBe('gemini-3.8-flash: HTTP 503\ngemini-3.7-flash: HTTP 503');
     const asDocument = new Project({ title: 'x', errorCascadeLog: (mockProject as any).errorCascadeLog });
@@ -154,6 +159,8 @@ describe('Queue Service', () => {
     expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('[Queue/AI] Error al generar proyecto'), expect.any(Error));
     expect(sseService.sendToUser).toHaveBeenCalledWith('user2', expect.objectContaining({
       type: 'PROJECT_ERROR',
+      errorCode: 'AI_ALL_FAILED',
+      errorParams: { lastError: 'HTTP 503' },
       generationTimeMs: expect.any(Number)
     }));
     consoleErrorSpy.mockRestore();

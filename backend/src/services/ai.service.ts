@@ -1,4 +1,5 @@
 import { allProvidersFailedMessage, isInvalidApiKeyError, markInvalidApiKey, type AiProviderName } from './ai-key-error';
+import { allProvidersFailedCode, withErrorCode } from './ai-error-code';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -252,7 +253,8 @@ export const generateGeminiContent = async (
   }
 
   if (lastError?.name === 'TimeoutError' || lastError?.message?.includes('Timeout en Gemini')) {
-    throw Object.assign(new Error('Timeout en Gemini (20m): el proveedor no respondió a tiempo'), { cascadeLog });
+    const timeout = new Error('Timeout en Gemini (20m): el proveedor no respondió a tiempo');
+    throw Object.assign(withErrorCode(timeout, 'AI_TIMEOUT', { provider: 'gemini' }), { cascadeLog });
   }
   const error = lastError instanceof Error
     ? lastError
@@ -320,7 +322,8 @@ export const generateOpenRouterContent = async (
     }
   }
   if (lastError?.name === 'TimeoutError' || lastError?.name === 'AbortError') {
-    throw Object.assign(new Error('Timeout en OpenRouter (20m): el proveedor no respondió a tiempo'), { cascadeLog });
+    const timeout = new Error('Timeout en OpenRouter (20m): el proveedor no respondió a tiempo');
+    throw Object.assign(withErrorCode(timeout, 'AI_TIMEOUT', { provider: 'openrouter' }), { cascadeLog });
   }
   throw Object.assign(lastError, { cascadeLog });
 };
@@ -430,7 +433,8 @@ export const generateAiContentWithFallback = async (
     }
   }
   // Si llegamos aquí, todos fallaron
-  const error = new Error(allProvidersFailedMessage(lastError, invalidKeyProviders));
+  const { errorCode, errorParams } = allProvidersFailedCode(lastError, invalidKeyProviders);
+  const error = withErrorCode(new Error(allProvidersFailedMessage(lastError, invalidKeyProviders)), errorCode, errorParams);
   Object.assign(error, { cascadeLog: fullCascadeLog, ...(invalidKeyProviders.length ? { invalidApiKey: invalidKeyProviders[0] } : {}) });
   throw error;
 };

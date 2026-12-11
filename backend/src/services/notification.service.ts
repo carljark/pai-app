@@ -12,6 +12,10 @@ interface NotificationExtra {
   phase?: string | undefined;
   rasCount?: number | undefined;
   errorDetail?: string | undefined;
+  /** Tipo estable de la notificación (tarea 273): el frontend traduce el título por él. */
+  kind?: string | undefined;
+  errorCode?: string | undefined;
+  errorParams?: Record<string, unknown> | undefined;
 }
 
 function isValidObjectId(value: any): boolean {
@@ -61,9 +65,13 @@ function buildUpdateData(project: any, extra: NotificationExtra | undefined, res
     generationTimeMs: project.generationTimeMs,
     generationStartedAt: project.generationStartedAt,
     errorDetail: project.errorDetail || extra?.errorDetail,
+    // null (no undefined) para borrar el código anterior al reintentar
+    errorCode: project.errorCode || extra?.errorCode || null,
+    errorParams: project.errorParams || extra?.errorParams || null,
     updatedAt: new Date(),
     ...(resolvedUser.userEmail ? { userEmail: resolvedUser.userEmail } : {}),
     ...(extra?.type ? { type: extra.type } : {}),
+    ...(extra?.kind ? { kind: extra.kind } : {}),
     ...(extra?.title ? { title: extra.title } : {}),
     ...(extra?.message ? { message: extra.message } : {})
   };
@@ -110,6 +118,9 @@ export async function syncProjectNotification(project: any, extra?: Notification
       message: extra?.message,
       error: updateData.errorDetail,
       errorDetail: updateData.errorDetail,
+      errorCode: updateData.errorCode,
+      errorParams: updateData.errorParams,
+      kind: updateData.kind,
       userName: updateData.userName,
       userEmail: updateData.userEmail
     });

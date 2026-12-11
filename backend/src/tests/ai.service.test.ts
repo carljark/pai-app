@@ -74,6 +74,7 @@ describe('AI Service', () => {
   it('generateGeminiContent debería manejar timeout si tarda demasiado', async () => {
     interactionsCreateMock.mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 50)));
     await expect(generateGeminiContent('p', 'i', 'gemini-3.6-flash', 10)).rejects.toThrow('Timeout en Gemini');
+    await expect(generateGeminiContent('p', 'i', 'gemini-3.6-flash', 10)).rejects.toMatchObject({ errorCode: 'AI_TIMEOUT', errorParams: { provider: 'gemini' } });
   });
 
   it('generateGeminiContent debería relanzar otros errores cuando fallan todos los modelos', async () => {
@@ -162,6 +163,8 @@ describe('AI Service', () => {
     else process.env.GEMINI_ENABLED = previousGemini;
     expect(error.message).toContain('La clave de API de OpenRouter no es válida o ha caducado');
     expect(error.invalidApiKey).toBe('openrouter');
+    expect(error.errorCode).toBe('AI_INVALID_KEY');
+    expect(error.errorParams).toEqual({ providers: ['openrouter'] });
     expect(error.cascadeLog).toHaveLength(1);
   });
 
@@ -254,6 +257,7 @@ describe('AI Service', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(timeoutErr));
 
     await expect(generateOpenRouterContent('p', 'i')).rejects.toThrow('Timeout en OpenRouter');
+    await expect(generateOpenRouterContent('p', 'i')).rejects.toMatchObject({ errorCode: 'AI_TIMEOUT', errorParams: { provider: 'openrouter' } });
   });
 
   it('generateAiContentWithFallback debería llamar a onPhaseChange', async () => {

@@ -25,6 +25,8 @@ async function backfillNotificationsIfEmpty() {
       title: p.title || 'Proyecto Educativo',
       message: p.title || 'Proyecto Educativo',
       errorDetail: p.errorDetail ?? null,
+      errorCode: (p as any).errorCode ?? null,
+      errorParams: (p as any).errorParams ?? null,
       generationTimeMs: p.generationTimeMs ?? null,
       generationStartedAt: p.generationStartedAt ?? null,
       createdAt: p.createdAt,

@@ -189,10 +189,13 @@ describe('Notifications API and Service', () => {
       title: 'Error Proj',
       userId: user._id,
       status: 'error',
-      errorDetail: 'Error fatal de API'
+      errorDetail: 'Error fatal de API',
+      errorCode: 'AI_ALL_FAILED',
+      errorParams: { lastError: 'Error fatal de API' }
     }).save();
     const resultError = await syncProjectNotification(errorProject, {
       type: 'PROJECT_ERROR',
+      kind: 'error',
       title: 'Error de Generación',
       message: 'Error al generar el proyecto: Error fatal de API',
       errorDetail: 'Error fatal de API'
@@ -202,8 +205,13 @@ describe('Notifications API and Service', () => {
     expect(sseService.broadcast).toHaveBeenCalledWith(expect.objectContaining({
       type: 'PROJECT_ERROR',
       error: 'Error fatal de API',
-      errorDetail: 'Error fatal de API'
+      errorDetail: 'Error fatal de API',
+      kind: 'error',
+      errorCode: 'AI_ALL_FAILED',
+      errorParams: { lastError: 'Error fatal de API' }
     }));
+    expect(resultError?.kind).toBe('error');
+    expect(resultError?.errorCode).toBe('AI_ALL_FAILED');
   });
 
 

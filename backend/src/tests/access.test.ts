@@ -19,9 +19,13 @@ beforeEach(async () => {
 
 const tokenOf = (link: string, param: string) => new URL(link).searchParams.get(param)!;
 
+/** Invita como administrador; el administrador se crea una sola vez por test. */
+let adminToken: string | null = null;
+beforeEach(() => { adminToken = null; });
+
 const invite = async (body: object) => {
-  const { token } = await createTestUser('admin', 'admin@plappin.org');
-  return request(app).post('/api/admin/users/invite').set('Authorization', `Bearer ${token}`).send(body);
+  adminToken ??= (await createTestUser('admin', 'admin@plappin.org')).token;
+  return request(app).post('/api/admin/users/invite').set('Authorization', `Bearer ${adminToken}`).send(body);
 };
 
 describe('Invitaciones', () => {

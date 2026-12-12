@@ -86,6 +86,12 @@ export class CurriculumResolver {
     return this.resolve(project).items;
   }
 
+  /** Nombre de un módulo o materia del proyecto en el idioma pedido; tal cual si no está en el índice. */
+  moduleName(project: Project, text: string, isCa: boolean): string {
+    const entry = this.modules.get(lookupKey(normalizeTipoNivel(project.tipoNivel), text));
+    return (entry && (isCa ? entry.ca : entry.es)) || text;
+  }
+
   private resolve(project: Project) {
     let resolved = this.cache.get(project);
     if (!resolved) {

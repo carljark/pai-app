@@ -6,6 +6,9 @@ import { AuthFacade } from '../../../auth/services/auth.facade';
 import { TranslationService } from '../../../../services/translation.service';
 import { NOTIFICATIONS_ES } from '../../../notifications/i18n/notifications.es';
 import { signal } from '@angular/core';
+import { HistoryFiltersFacade } from '../../services/history-filters.facade';
+import { projectModules } from '../../utils/history-filter';
+import { projectDisplayTitle } from '../../utils/project-display-title';
 import { of, throwError } from 'rxjs';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -70,6 +73,14 @@ describe('HistoryProjectCardComponent', () => {
         { provide: ProjectsFacade, useValue: mockProjectsFacade },
         { provide: AuthFacade, useValue: mockAuthFacade },
         { provide: TranslationService, useValue: { t: signal(translations) } },
+        {
+          provide: HistoryFiltersFacade,
+          useValue: {
+            localizedModules: (p: any) => projectModules(p),
+            displayTitle: (p: any) =>
+              projectDisplayTitle(p, projectModules(p), projectModules(p), false),
+          },
+        },
       ],
     }).compileComponents();
 

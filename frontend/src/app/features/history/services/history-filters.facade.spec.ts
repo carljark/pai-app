@@ -74,6 +74,27 @@ describe('HistoryFiltersFacade', () => {
     expect(ids()).toEqual(['2']);
   });
 
+  it('names the project and its modules in the interface language', () => {
+    const catalan = project({
+      title: 'Còpia de Pentinats + Anàlisi',
+      modules: ['Pentinats', 'Anàlisi', 'Fuera del índice'],
+    });
+    expect(facade.localizedModules(catalan)).toEqual(['Peinados', 'Análisis', 'Fuera del índice']);
+    expect(facade.displayTitle(project({ title: 'Pentinats', modules: ['Pentinats'] }))).toBe(
+      'Peinados',
+    );
+    expect(facade.displayTitle(project({ title: 'Mi taller', modules: ['Pentinats'] }))).toBe(
+      'Mi taller',
+    );
+
+    TestBed.inject(LayoutService).language.set('catalan');
+    const spanish = project({
+      title: 'Copia de Peinados + Análisis',
+      modules: ['Peinados', 'Análisis'],
+    });
+    expect(facade.displayTitle(spanish)).toBe('Còpia de Pentinats + Anàlisi');
+  });
+
   it('narrows each filter with the previous one: level, course, module and RA', () => {
     history.set([
       project({ _id: '1', modules: ['Peinados'] }),

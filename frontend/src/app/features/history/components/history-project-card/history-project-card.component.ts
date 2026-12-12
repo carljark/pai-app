@@ -8,6 +8,7 @@ import { TranslationService } from '../../../../services/translation.service';
 import { ProjectTitleComponent } from '../../../projects/components/project-title/project-title.component';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 import { projectErrorText } from '../../../notifications/utils/notification-text';
+import { HistoryFiltersFacade } from '../../services/history-filters.facade';
 
 @Component({
   selector: 'app-history-project-card',
@@ -21,6 +22,7 @@ export class HistoryProjectCardComponent {
   projects = inject(ProjectsFacade);
   auth = inject(AuthFacade);
   trans = inject(TranslationService);
+  private filters = inject(HistoryFiltersFacade);
 
   project = input.required<Project>();
   shareOpen = signal(false);
@@ -66,22 +68,13 @@ export class HistoryProjectCardComponent {
     return authorId === uid;
   }
 
+  /** Nombre en el idioma de la interfaz, aunque el proyecto se generara en el otro. */
   getDisplayTitle(): string {
-    const p = this.project();
-    const isGeneric =
-      !p.title ||
-      p.title === 'Proyecto Integrador' ||
-      p.title === 'Proyecto de ESO' ||
-      p.title === 'Proyecto Generado';
-    if (isGeneric && p.modules && p.modules.length > 0) return p.modules.join(' + ');
-    return p.title || this.trans.t().untitledProject;
+    return this.filters.displayTitle(this.project()) || this.trans.t().untitledProject;
   }
 
   modulesLabel(): string {
-    const mods = this.project().modules?.length
-      ? this.project().modules
-      : this.project().generatedContent?.modules;
-    return mods?.join(', ') || 'Varios';
+    return this.filters.localizedModules(this.project()).join(', ') || 'Varios';
   }
 
   /** Error de generación en el idioma activo (traducido por su código). */

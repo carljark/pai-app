@@ -18,8 +18,11 @@ import {
   matchesProjectFilters,
   matchesScope,
   parseKeywords,
+  projectModules,
   sortByRelevance,
 } from '../utils/history-filter';
+import { projectDisplayTitle } from '../utils/project-display-title';
+import { Project } from '../../projects/models/project.model';
 
 const EMPTY_INDEX: FilterIndex = { modules: [], items: [] };
 
@@ -123,6 +126,22 @@ export class HistoryFiltersFacade {
     );
     return sortByRelevance(matches, keywords);
   });
+
+  /** Módulos o materias del proyecto en el idioma de la interfaz, en su orden. */
+  localizedModules(project: Project): string[] {
+    const resolver = this.resolver();
+    return projectModules(project).map((m) => resolver.moduleName(project, m, this.isCa()));
+  }
+
+  /** Nombre del proyecto en el idioma de la interfaz (ver `projectDisplayTitle`). */
+  displayTitle(project: Project): string | null {
+    return projectDisplayTitle(
+      project,
+      projectModules(project),
+      this.localizedModules(project),
+      this.isCa(),
+    );
+  }
 
   setLevel(id: string) {
     this.activeTab.set(id);

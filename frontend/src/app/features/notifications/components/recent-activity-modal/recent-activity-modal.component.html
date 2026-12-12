@@ -94,7 +94,17 @@
           <div style="display: flex; justify-content: space-between; align-items: flex-start">
             <div>
               <strong style="color: #2c3e50; font-size: 0.95rem; line-height: 1.3">
-                {{ displayTitle(p) }}
+                @if (projectIdOf(p); as projectId) {
+                  <a
+                    class="recent-activity-modal__project-link"
+                    [href]="projectHref(projectId)"
+                    [title]="trans.t().invitationOpen"
+                    (click)="openProject($event, projectId)"
+                    >{{ displayTitle(p) }}</a
+                  >
+                } @else {
+                  {{ displayTitle(p) }}
+                }
               </strong>
               @if (ownerLabel(p)) {
                 <span

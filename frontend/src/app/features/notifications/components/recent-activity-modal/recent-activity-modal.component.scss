@@ -1,0 +1,13 @@
+@use '../../../../../styles/variables' as variables;
+
+.recent-activity-modal__project-link {
+  color: variables.$color-primary;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: variables.$color-primary-dark;
+  }
+}

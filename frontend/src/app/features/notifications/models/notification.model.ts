@@ -58,6 +58,8 @@ export interface ActivityItem extends GenerationErrorFields {
   kind?: string | null;
   _id?: string;
   id?: string;
+  /** Proyecto de la notificación; en los elementos que son proyectos del historial es `_id`. */
+  projectId?: string;
   title?: string;
   message?: string;
   status?: string;

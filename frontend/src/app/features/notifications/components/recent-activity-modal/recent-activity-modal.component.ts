@@ -5,13 +5,19 @@ import { ActivityItem } from '../../models/notification.model';
 import { activityStartTime } from '../../utils/activity-time';
 import { InvitationListComponent } from '../invitation-list/invitation-list.component';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
-import { translateGenerationError, translateNotificationTitle } from '../../utils/notification-text';
+import {
+  translateGenerationError,
+  translateNotificationTitle,
+} from '../../utils/notification-text';
+import { LayoutService } from '../../../../services/layout.service';
+import { buildViewUrl } from '../../../../services/view-route';
 
 @Component({
   selector: 'app-recent-activity-modal',
   standalone: true,
   imports: [LocalDatePipe, CommonModule, InvitationListComponent],
   templateUrl: './recent-activity-modal.component.html',
+  styleUrl: './recent-activity-modal.component.scss',
 })
 export class RecentActivityModalComponent {
   trans = inject(TranslationService);
@@ -19,6 +25,32 @@ export class RecentActivityModalComponent {
   recentProjects = input<ActivityItem[]>([]);
   now = input<number>(Date.now());
   closeModal = output<void>();
+  private layout = inject(LayoutService);
+
+  /** Id del proyecto terminado al que lleva el elemento, o `null` si aún no se puede abrir. */
+  projectIdOf(p: ActivityItem): string | null {
+    if (p.status !== 'publicado' && p.status !== 'borrador') return null;
+    return p.projectId || p._id || null;
+  }
+
+  /** Enlace real al proyecto en el taller (permite abrirlo en otra pestaña). */
+  projectHref(projectId: string): string {
+    return buildViewUrl({ view: 'taller', project: projectId }, window.location.pathname);
+  }
+
+  /**
+   * Clic normal: cierra el modal y abre el proyecto sin recargar la página. Con teclas
+   * modificadoras o botón central se deja actuar al navegador (otra pestaña o ventana).
+   */
+  openProject(event: MouseEvent, projectId: string): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    event.preventDefault();
+    this.closeModal.emit();
+    this.layout.switchView('taller', projectId);
+    this.layout.requestedProject.set(projectId);
+  }
 
   formatElapsed(seconds: number): string {
     const m = Math.floor(seconds / 60);

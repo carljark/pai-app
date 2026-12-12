@@ -201,4 +201,59 @@ describe('RecentActivityModalComponent', () => {
     expect(text).toContain('Diversos RA/CE');
     expect(text).not.toContain('La clave de API');
   });
+
+  describe('enlace al proyecto terminado', () => {
+    const links = () =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(
+          '.recent-activity-modal__project-link',
+        ),
+      );
+
+    beforeEach(() => {
+      componentRef.setInput('recentProjects', [
+        { id: 'n1', projectId: 'p1', status: 'publicado', modules: ['Ciencias'] },
+        { _id: 'p2', status: 'borrador', modules: ['TIC'] },
+        { id: 'n3', projectId: 'p3', status: 'generando', modules: ['Física'] },
+        { id: 'n4', projectId: 'p4', status: 'error', modules: ['Química'] },
+        { id: 'n5', status: 'publicado', modules: ['Sin proyecto'] },
+      ]);
+      fixture.detectChanges();
+    });
+
+    it('solo enlaza los proyectos terminados, con la URL del taller', () => {
+      expect(links().map((a) => a.textContent?.trim())).toEqual(['Ciencias', 'TIC']);
+      expect(links()[0]?.getAttribute('href')).toContain('?view=taller&project=p1');
+      expect(links()[1]?.getAttribute('href')).toContain('?view=taller&project=p2');
+    });
+
+    it('con un clic normal cierra el modal y abre el proyecto', () => {
+      const layout = TestBed.inject(LayoutService);
+      const switchSpy = vi.spyOn(layout, 'switchView').mockImplementation(() => {});
+      const closeSpy = vi.spyOn(component.closeModal, 'emit');
+      const event = new MouseEvent('click', { button: 0, cancelable: true, bubbles: true });
+
+      links()[0]?.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(closeSpy).toHaveBeenCalled();
+      expect(switchSpy).toHaveBeenCalledWith('taller', 'p1');
+      expect(layout.requestedProject()).toBe('p1');
+      layout.requestedProject.set(null);
+    });
+
+    it('con Ctrl o Cmd deja que el navegador lo abra en otra pestaña', () => {
+      const layout = TestBed.inject(LayoutService);
+      const switchSpy = vi.spyOn(layout, 'switchView');
+      const closeSpy = vi.spyOn(component.closeModal, 'emit');
+      const variants = [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }];
+      for (const init of variants) {
+        const event = new MouseEvent('click', { button: 0, cancelable: true, ...init });
+        component.openProject(event, 'p2');
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(switchSpy).not.toHaveBeenCalled();
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+  });
 });

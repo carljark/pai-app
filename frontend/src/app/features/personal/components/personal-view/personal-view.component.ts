@@ -16,6 +16,7 @@ import { ProjectTitleComponent } from '../../../projects/components/project-titl
 import { AiConnectionComponent } from '../ai-connection/ai-connection.component';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 import { projectErrorText } from '../../../notifications/utils/notification-text';
+import { ProjectNamesService } from '../../../projects/services/project-names.service';
 
 /** Coincidencia de la búsqueda con título, módulos o estado del proyecto. */
 function matchesSearch(p: Project, q: string): boolean {
@@ -50,6 +51,7 @@ export class PersonalViewComponent implements OnInit {
   trans = inject(TranslationService);
   layout = inject(LayoutService);
   niveles = inject(NivelesService);
+  private names = inject(ProjectNamesService);
 
   /** Opciones del desplegable de nivel: «Todos» y un nivel del catálogo por opción. */
   levelOptions = computed<SelectOption[]>(() => {
@@ -65,6 +67,7 @@ export class PersonalViewComponent implements OnInit {
 
   ngOnInit() {
     this.projectsFacade.loadHistory();
+    this.names.ensureLoaded();
   }
 
   // Métricas
@@ -95,16 +98,14 @@ export class PersonalViewComponent implements OnInit {
     return list;
   });
 
+  /** Nombre en el idioma de la interfaz, aunque el proyecto se generara en el otro. */
   getDisplayTitle(project: Project): string {
-    const isGeneric =
-      !project.title ||
-      project.title === 'Proyecto Integrador' ||
-      project.title === 'Proyecto de ESO' ||
-      project.title === 'Proyecto Generado';
-    if (isGeneric && project.modules && project.modules.length > 0) {
-      return project.modules.join(' + ');
-    }
-    return project.title || this.trans.t().untitledProject;
+    return this.names.displayTitle(project) || this.trans.t().untitledProject;
+  }
+
+  /** Módulos del proyecto en el idioma de la interfaz. */
+  modulesLabel(project: Project): string {
+    return this.names.localizedModules(project).join(', ') || 'Varios';
   }
 
   /** Nombre del nivel (ciclo o ESO) del proyecto en el idioma activo. */

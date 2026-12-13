@@ -8,7 +8,7 @@ import { TranslationService } from '../../../../services/translation.service';
 import { ProjectTitleComponent } from '../../../projects/components/project-title/project-title.component';
 import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 import { projectErrorText } from '../../../notifications/utils/notification-text';
-import { HistoryFiltersFacade } from '../../services/history-filters.facade';
+import { ProjectNamesService } from '../../../projects/services/project-names.service';
 
 @Component({
   selector: 'app-history-project-card',
@@ -22,7 +22,7 @@ export class HistoryProjectCardComponent {
   projects = inject(ProjectsFacade);
   auth = inject(AuthFacade);
   trans = inject(TranslationService);
-  private filters = inject(HistoryFiltersFacade);
+  private names = inject(ProjectNamesService);
 
   project = input.required<Project>();
   shareOpen = signal(false);
@@ -70,11 +70,11 @@ export class HistoryProjectCardComponent {
 
   /** Nombre en el idioma de la interfaz, aunque el proyecto se generara en el otro. */
   getDisplayTitle(): string {
-    return this.filters.displayTitle(this.project()) || this.trans.t().untitledProject;
+    return this.names.displayTitle(this.project()) || this.trans.t().untitledProject;
   }
 
   modulesLabel(): string {
-    return this.filters.localizedModules(this.project()).join(', ') || 'Varios';
+    return this.names.localizedModules(this.project()).join(', ') || 'Varios';
   }
 
   /** Error de generación en el idioma activo (traducido por su código). */

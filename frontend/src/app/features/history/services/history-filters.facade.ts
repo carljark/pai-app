@@ -1,11 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { ProjectsFacade } from '../../projects/services/projects.facade';
 import { AuthFacade } from '../../auth/services/auth.facade';
 import { LayoutService } from '../../../services/layout.service';
 import { NivelesService } from '../../../services/niveles.service';
 import { SelectOption } from '../../../components/app-select/app-select.component';
-import { CurriculumResolver, FilterIndex } from '../utils/curriculum-resolver';
+import { ProjectNamesService } from '../../projects/services/project-names.service';
 import {
   collectOptions,
   itemsOfModule,
@@ -18,13 +17,8 @@ import {
   matchesProjectFilters,
   matchesScope,
   parseKeywords,
-  projectModules,
   sortByRelevance,
 } from '../utils/history-filter';
-import { projectDisplayTitle } from '../utils/project-display-title';
-import { Project } from '../../projects/models/project.model';
-
-const EMPTY_INDEX: FilterIndex = { modules: [], items: [] };
 
 /**
  * Filtros del historial en cascada, como en el mapa: nivel → curso → módulo → RA. Cada filtro
@@ -33,14 +27,13 @@ const EMPTY_INDEX: FilterIndex = { modules: [], items: [] };
  */
 @Injectable({ providedIn: 'root' })
 export class HistoryFiltersFacade {
-  private http = inject(HttpClient);
   private projects = inject(ProjectsFacade);
   private auth = inject(AuthFacade);
   private layout = inject(LayoutService);
   private niveles = inject(NivelesService);
 
-  private index = signal<FilterIndex>(EMPTY_INDEX);
-  private resolver = computed(() => new CurriculumResolver(this.index()));
+  private names = inject(ProjectNamesService);
+  private resolver = this.names.resolver;
 
   activeTab = this.projects.historyTab;
   private cursoFilter = signal<string | null>(null);
@@ -54,11 +47,9 @@ export class HistoryFiltersFacade {
   /** Con texto en el buscador se busca en todos los niveles (nivel y curso no filtran). */
   isSearching = computed(() => this.keywords().length > 0);
 
+  /** Refresca el índice del currículo con el que se agrupan y traducen módulos y RA. */
   loadIndex() {
-    this.http.get<FilterIndex>('/api/curriculum/filter-index').subscribe({
-      next: (index) => this.index.set(index),
-      error: (err) => console.error('Error al cargar el índice del currículo', err),
-    });
+    this.names.load();
   }
 
   /** Una opción del desplegable por nivel del catálogo, en su orden y en el idioma activo. */
@@ -126,22 +117,6 @@ export class HistoryFiltersFacade {
     );
     return sortByRelevance(matches, keywords);
   });
-
-  /** Módulos o materias del proyecto en el idioma de la interfaz, en su orden. */
-  localizedModules(project: Project): string[] {
-    const resolver = this.resolver();
-    return projectModules(project).map((m) => resolver.moduleName(project, m, this.isCa()));
-  }
-
-  /** Nombre del proyecto en el idioma de la interfaz (ver `projectDisplayTitle`). */
-  displayTitle(project: Project): string | null {
-    return projectDisplayTitle(
-      project,
-      projectModules(project),
-      this.localizedModules(project),
-      this.isCa(),
-    );
-  }
 
   setLevel(id: string) {
     this.activeTab.set(id);

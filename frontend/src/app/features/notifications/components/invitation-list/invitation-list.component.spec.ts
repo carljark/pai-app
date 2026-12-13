@@ -8,6 +8,7 @@ import { TranslationService } from '../../../../services/translation.service';
 import { TRANSLATIONS_ES } from '../../../../services/translations.es';
 import { TRANSLATIONS_CA } from '../../../../services/translations.ca';
 import { AppNotification } from '../../models/notification.model';
+import { ProjectNamesService } from '../../../projects/services/project-names.service';
 
 const invitation = (overrides: Partial<AppNotification> = {}): AppNotification => ({
   id: 'n1',
@@ -27,6 +28,7 @@ describe('InvitationListComponent', () => {
   let notifications: any;
   let layout: any;
   let t: ReturnType<typeof signal<any>>;
+  let names: { ensureLoaded: ReturnType<typeof vi.fn>; titleById: ReturnType<typeof vi.fn> };
 
   const el = () => fixture.nativeElement as HTMLElement;
 
@@ -35,12 +37,14 @@ describe('InvitationListComponent', () => {
     notifications = { invitations, closeRecentActivity: vi.fn() };
     layout = { switchView: vi.fn(), requestedProject: { set: vi.fn() } };
     t = signal<any>(TRANSLATIONS_ES);
+    names = { ensureLoaded: vi.fn(), titleById: vi.fn().mockReturnValue(null) };
     await TestBed.configureTestingModule({
       imports: [InvitationListComponent],
       providers: [
         { provide: NotificationsFacade, useValue: notifications },
         { provide: LayoutService, useValue: layout },
         { provide: TranslationService, useValue: { t } },
+        { provide: ProjectNamesService, useValue: names },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(InvitationListComponent);
@@ -49,6 +53,15 @@ describe('InvitationListComponent', () => {
 
   it('no se muestra sin invitaciones', () => {
     expect(el().querySelector('.invitation-list')).toBeNull();
+    expect(names.ensureLoaded).toHaveBeenCalled();
+  });
+
+  it('nombra el proyecto en el idioma de la interfaz si está en el historial', () => {
+    names.titleById.mockReturnValue('Hort escolar');
+    invitations.set([invitation()]);
+    fixture.detectChanges();
+    expect(names.titleById).toHaveBeenCalledWith('p1');
+    expect(el().querySelector('.invitation-list__text')?.textContent).toContain('«Hort escolar»');
   });
 
   it('muestra quién invita y a qué proyecto, en castellano y en catalán', () => {

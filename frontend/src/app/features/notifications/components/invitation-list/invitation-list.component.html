@@ -5,7 +5,7 @@
       <div class="invitation-list__item" [class.invitation-list__item--unread]="!invitation.read">
         <p class="invitation-list__text">
           <strong>{{ invitation.userName }}</strong> {{ trans.t().invitationInvitedYou }} «{{
-            invitation.title
+            projectTitle(invitation)
           }}»
         </p>
         <button type="button" class="btn-primary invitation-list__open" (click)="open(invitation)">

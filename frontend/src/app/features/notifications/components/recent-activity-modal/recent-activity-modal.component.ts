@@ -11,6 +11,7 @@ import {
 } from '../../utils/notification-text';
 import { LayoutService } from '../../../../services/layout.service';
 import { buildViewUrl } from '../../../../services/view-route';
+import { ProjectNamesService } from '../../../projects/services/project-names.service';
 
 @Component({
   selector: 'app-recent-activity-modal',
@@ -26,6 +27,11 @@ export class RecentActivityModalComponent {
   now = input<number>(Date.now());
   closeModal = output<void>();
   private layout = inject(LayoutService);
+  private names = inject(ProjectNamesService);
+
+  constructor() {
+    this.names.ensureLoaded();
+  }
 
   /** Id del proyecto terminado al que lleva el elemento, o `null` si aún no se puede abrir. */
   projectIdOf(p: ActivityItem): string | null {
@@ -88,8 +94,13 @@ export class RecentActivityModalComponent {
     return p.userEmail || ownerEmail || p.userName;
   }
 
-  /** Módulos del proyecto o, si no hay, el título (traducido si es uno fijo del backend). */
+  /**
+   * Nombre del proyecto en el idioma de la interfaz si está en el historial cargado; si no,
+   * sus módulos o el título (traducido si es uno fijo del backend).
+   */
   displayTitle(p: ActivityItem): string {
+    const named = this.names.titleById(p.projectId || p._id);
+    if (named) return named;
     if (p.modules && p.modules.length > 0) return p.modules.join(' + ');
     const t = this.trans.t();
     return translateNotificationTitle(p, t) || t.notifMultipleRas;

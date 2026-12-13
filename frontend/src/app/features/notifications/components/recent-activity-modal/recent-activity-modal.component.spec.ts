@@ -3,6 +3,7 @@ import { RecentActivityModalComponent } from './recent-activity-modal.component'
 import { ComponentRef } from '@angular/core';
 import { describe, beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { LayoutService } from '../../../../services/layout.service';
+import { ProjectNamesService } from '../../../projects/services/project-names.service';
 
 describe('RecentActivityModalComponent', () => {
   // LayoutService guarda el idioma en localStorage: no debe pasar a otros archivos de tests
@@ -12,9 +13,13 @@ describe('RecentActivityModalComponent', () => {
   let fixture: ComponentFixture<RecentActivityModalComponent>;
   let componentRef: ComponentRef<RecentActivityModalComponent>;
 
+  let names: { ensureLoaded: ReturnType<typeof vi.fn>; titleById: ReturnType<typeof vi.fn> };
+
   beforeEach(async () => {
+    names = { ensureLoaded: vi.fn(), titleById: vi.fn().mockReturnValue(null) };
     await TestBed.configureTestingModule({
       imports: [RecentActivityModalComponent],
+      providers: [{ provide: ProjectNamesService, useValue: names }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RecentActivityModalComponent);
@@ -27,6 +32,14 @@ describe('RecentActivityModalComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(names.ensureLoaded).toHaveBeenCalled();
+  });
+
+  it('shows the name of the project in the interface language when it is in the history', () => {
+    names.titleById.mockImplementation((id: string) => (id === 'p1' ? 'Peinados' : null));
+    expect(component.displayTitle({ projectId: 'p1', modules: ['Pentinats'] })).toBe('Peinados');
+    expect(component.displayTitle({ _id: 'p1', title: 'Pentinats' })).toBe('Peinados');
+    expect(component.displayTitle({ projectId: 'x', modules: ['Pentinats'] })).toBe('Pentinats');
   });
 
   it('should not render anything when isOpen is false', () => {

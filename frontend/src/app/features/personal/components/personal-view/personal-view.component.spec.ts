@@ -8,7 +8,8 @@ import { NOTIFICATIONS_ES } from '../../../notifications/i18n/notifications.es';
 import { LayoutService } from '../../../../services/layout.service';
 import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { FILTER_INDEX, LEVEL } from '../../../../testing/filter-index.mock';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NIVELES_MOCK, NIVEL_FICTICIO, loadNivelesMock } from '../../../../testing/niveles.mock';
 import { Project } from '../../../projects/models/project.model';
@@ -393,6 +394,20 @@ describe('PersonalViewComponent', () => {
     const emptyCtaBtn = fixture.nativeElement.querySelector('.card button');
     emptyCtaBtn.click();
     expect(mockLayoutService.switchView).toHaveBeenCalledWith('generator');
+  });
+
+  it('nombra el proyecto y sus módulos en el idioma de la interfaz', () => {
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/curriculum/filter-index')
+      .flush(FILTER_INDEX);
+    const catalan = asProject({
+      title: 'Pentinats + Anàlisi',
+      tipoNivel: LEVEL,
+      modules: ['Pentinats', 'Anàlisi'],
+    });
+    expect(component.getDisplayTitle(catalan)).toBe('Peinados + Análisis');
+    expect(component.modulesLabel(catalan)).toBe('Peinados, Análisis');
+    expect(component.modulesLabel(asProject({ modules: [] }))).toBe('Varios');
   });
 
   it('debería manejar getDisplayTitle y getAiProviderLabel', () => {

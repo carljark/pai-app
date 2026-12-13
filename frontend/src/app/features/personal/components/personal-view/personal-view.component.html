@@ -169,12 +169,7 @@
               project.createdAt | localDate: 'short'
             }}</span>
             <span style="font-size: 0.85rem; color: var(--c-text-muted)"
-              >•
-              {{
-                project.modules?.join(', ') ||
-                  project.generatedContent?.modules?.join(', ') ||
-                  'Varios'
-              }}</span
+              >• {{ modulesLabel(project) }}</span
             >
 
             @if (getAiProviderLabel(project)) {

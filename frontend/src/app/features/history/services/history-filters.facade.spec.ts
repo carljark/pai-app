@@ -120,6 +120,19 @@ describe('HistoryFiltersFacade', () => {
     expect(ids()).toEqual(['1']);
   });
 
+  it('finds a project by the names of its modules and RA in the other language', () => {
+    history.set([
+      project({ _id: '1', title: 'Pentinats', modules: ['Pentinats'], ras: ['Recull'] }),
+      project({ _id: '2', title: 'Anàlisi', modules: ['Anàlisi'], ras: ['Analitza'] }),
+    ]);
+    facade.searchQuery.set('peinados');
+    expect(ids()).toEqual(['1']);
+    facade.searchQuery.set('recoge');
+    expect(ids()).toEqual(['1']);
+    facade.searchQuery.set('analisis');
+    expect(ids()).toEqual(['2']);
+  });
+
   it('filters by owner and orders the levels of the catalog', () => {
     history.set([project(), project({ _id: '2', userId: 'u2' })]);
     facade.onlyMine.set(true);

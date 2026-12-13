@@ -63,6 +63,14 @@ describe('ProjectNamesService', () => {
     expect(names.displayTitle(spanish)).toBe('Còpia de Pentinats + Anàlisi');
   });
 
+  it('gives the texts to search the project in both languages', () => {
+    names.ensureLoaded();
+    http.expectOne(URL).flush(FILTER_INDEX);
+    const texts = names.searchTexts(project({ ras: ['Pentina'] }));
+    expect(texts).toEqual(['Peinados', 'Peinados', 'Pentinats', 'RA1. Peina', 'RA1. Pentina']);
+    expect(names.searchTexts(project({ title: '', modules: [] }))).toEqual(['']);
+  });
+
   it('finds the project of a notification in the loaded history', () => {
     names.ensureLoaded();
     http.expectOne(URL).flush(FILTER_INDEX);

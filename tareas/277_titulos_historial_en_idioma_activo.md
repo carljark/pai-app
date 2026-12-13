@@ -47,14 +47,23 @@ En la actividad reciente se muestra ahora el nombre del proyecto, y no solo sus 
 | `frontend/src/app/features/projects/services/project-names.service.ts` | Nuevo servicio (ver arriba). |
 | `frontend/src/app/features/history/utils/project-display-title.ts` | Nuevo. `projectDisplayTitle()`: decide si el título es el automático y lo rehace con los módulos traducidos (también el prefijo de copia). |
 | `frontend/src/app/features/history/utils/curriculum-resolver.ts` | `moduleName(project, text, isCa)`: nombre de un módulo en el idioma pedido. |
-| `frontend/src/app/features/history/services/history-filters.facade.ts` | Ya no descarga el índice por su cuenta: usa el resolver del servicio. |
+| `frontend/src/app/features/history/services/history-filters.facade.ts` | Ya no descarga el índice por su cuenta: usa el resolver del servicio. Pasa el resolver a la búsqueda. |
+| `frontend/src/app/features/history/utils/history-filter.ts` | `curriculumTexts()`; la búsqueda acepta el resolver. |
 | `frontend/src/app/features/history/components/history-project-card/history-project-card.component.ts` | `getDisplayTitle()` y `modulesLabel()` usan el servicio. |
 | `frontend/src/app/features/personal/components/personal-view/personal-view.component.{ts,html}` | `getDisplayTitle()` y el nuevo `modulesLabel()` usan el servicio. |
 | `frontend/src/app/features/notifications/components/recent-activity-modal/recent-activity-modal.component.ts` | `displayTitle()` usa primero `titleById()`. |
 | `frontend/src/app/features/notifications/components/invitation-list/invitation-list.component.{ts,html}` | Nuevo `projectTitle()`, que usa `titleById()`. |
 | Specs | Dos nuevos: `project-names.service.spec.ts` y `project-display-title.spec.ts`. Se han ajustado los de la tarjeta, la fachada, la vista personal, la actividad reciente y las invitaciones. Estos dos últimos usan un mock del servicio, para no lanzar peticiones HTTP. |
 
+### Búsqueda en los dos idiomas
+
+La búsqueda por texto del historial y de la vista personal también encuentra los nombres traducidos. Además de lo guardado (título, módulos, RA y contenido), busca en los nombres de los módulos y RA del proyecto **en castellano y en catalán**, sacados del índice:
+
+- En `history-filter.ts`, el nuevo `curriculumTexts(project, resolver)` da esos nombres. `keywordRank`, `matchesKeywords` y `sortByRelevance` reciben el resolver de forma opcional, y la fachada del historial se lo pasa. Una coincidencia en esos nombres cuenta como coincidencia en los metadatos (relevancia 2).
+- En la vista personal, `matchesSearch` también mira `ProjectNamesService.searchTexts(project)`: el nombre mostrado y esos mismos nombres en los dos idiomas.
+
+Así, «peinados» encuentra un proyecto guardado como «Pentinats», sea cual sea el idioma de la interfaz.
+
 ## Notas
 
-- La búsqueda por texto del historial y de la vista personal sigue buscando en el nombre guardado y en los módulos en el idioma original.
 - Los títulos internos de las notificaciones que manda el backend no cambian.

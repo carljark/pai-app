@@ -4,7 +4,7 @@ import { LayoutService } from '../../../services/layout.service';
 import { ProjectsFacade } from './projects.facade';
 import { Project } from '../models/project.model';
 import { CurriculumResolver, FilterIndex } from '../../history/utils/curriculum-resolver';
-import { projectModules } from '../../history/utils/history-filter';
+import { curriculumTexts, projectModules } from '../../history/utils/history-filter';
 import { projectDisplayTitle } from '../../history/utils/project-display-title';
 
 const EMPTY_INDEX: FilterIndex = { modules: [], items: [] };
@@ -54,6 +54,11 @@ export class ProjectNamesService {
   displayTitle(project: Project): string | null {
     const modules = projectModules(project);
     return projectDisplayTitle(project, modules, this.localizedModules(project), this.isCa());
+  }
+
+  /** Textos para buscar el proyecto: nombre mostrado y módulos y RA en los dos idiomas. */
+  searchTexts(project: Project): string[] {
+    return [this.displayTitle(project) ?? '', ...curriculumTexts(project, this.resolver())];
   }
 
   /** Nombre del proyecto `id` del historial cargado, o `null` si no está en él. */

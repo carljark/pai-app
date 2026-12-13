@@ -410,6 +410,26 @@ describe('PersonalViewComponent', () => {
     expect(component.modulesLabel(asProject({ modules: [] }))).toBe('Varios');
   });
 
+  it('encuentra los proyectos por el nombre de sus módulos en el otro idioma', () => {
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/curriculum/filter-index')
+      .flush(FILTER_INDEX);
+    mockProjectsFacade.myProjects.set([
+      {
+        _id: '1',
+        title: 'Pentinats',
+        tipoNivel: LEVEL,
+        modules: ['Pentinats'],
+        status: 'borrador',
+      },
+      { _id: '2', title: 'Mi taller', tipoNivel: LEVEL, modules: ['Anàlisi'], status: 'borrador' },
+    ]);
+    component.searchQuery.set('peinados');
+    expect(component.filteredMyProjects().map((p) => p._id)).toEqual(['1']);
+    component.searchQuery.set('análisis');
+    expect(component.filteredMyProjects().map((p) => p._id)).toEqual(['2']);
+  });
+
   it('debería manejar getDisplayTitle y getAiProviderLabel', () => {
     expect(component.getDisplayTitle(asProject({ title: 'Mi Proyecto' }))).toBe('Mi Proyecto');
     expect(

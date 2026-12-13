@@ -59,30 +59,56 @@ const contentTexts = (project: Project): (string | undefined)[] => [
 ];
 
 /**
- * Relevancia de un proyecto para la búsqueda: 2 si todas las palabras están en el título,
- * los módulos o los RA; 1 si hace falta el contenido; 0 si no coincide.
+ * Nombres de los módulos y RA del proyecto en castellano y en catalán, según el índice del
+ * currículo: así la búsqueda encuentra el proyecto en los dos idiomas (tarea 277).
  */
-export function keywordRank(project: Project, keywords: string[]): number {
+export function curriculumTexts(project: Project, resolver?: CurriculumResolver): string[] {
+  if (!resolver) return [];
+  return [...resolver.modulesOf(project), ...resolver.itemsOf(project)].flatMap((o) => [
+    o.es,
+    o.ca,
+  ]);
+}
+
+/**
+ * Relevancia de un proyecto para la búsqueda: 2 si todas las palabras están en el título,
+ * los módulos o los RA (guardados o en cualquiera de los dos idiomas); 1 si hace falta el
+ * contenido; 0 si no coincide.
+ */
+export function keywordRank(
+  project: Project,
+  keywords: string[],
+  resolver?: CurriculumResolver,
+): number {
   const metadata = [
     project.title,
     projectModules(project).join(' '),
     projectRas(project).join(' '),
+    ...curriculumTexts(project, resolver),
   ];
   if (containsAll(metadata, keywords)) return 2;
   return containsAll([...metadata, ...contentTexts(project)], keywords) ? 1 : 0;
 }
 
-export function matchesKeywords(project: Project, keywords: string[]): boolean {
-  return keywords.length === 0 || keywordRank(project, keywords) > 0;
+export function matchesKeywords(
+  project: Project,
+  keywords: string[],
+  resolver?: CurriculumResolver,
+): boolean {
+  return keywords.length === 0 || keywordRank(project, keywords, resolver) > 0;
 }
 
 /** Con búsqueda, primero los que coinciden en título, módulos o RA (orden estable). */
-export function sortByRelevance(projects: Project[], keywords: string[]): Project[] {
+export function sortByRelevance(
+  projects: Project[],
+  keywords: string[],
+  resolver?: CurriculumResolver,
+): Project[] {
   if (keywords.length === 0) return projects;
   const ranked = projects.map((project, index) => ({
     project,
     index,
-    rank: keywordRank(project, keywords),
+    rank: keywordRank(project, keywords, resolver),
   }));
   ranked.sort((a, b) => b.rank - a.rank || a.index - b.index);
   return ranked.map((r) => r.project);
@@ -121,6 +147,6 @@ export function matchesProjectFilters(
   return (
     matchesScope(project, filters) &&
     matchesCurriculum(project, filters, resolver) &&
-    matchesKeywords(project, filters.keywords)
+    matchesKeywords(project, filters.keywords, resolver)
   );
 }

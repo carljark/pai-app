@@ -115,7 +115,7 @@ export class HistoryFiltersFacade {
     const matches = (this.projects.projectsHistory() || []).filter((p) =>
       matchesProjectFilters(p, filters, this.resolver()),
     );
-    return sortByRelevance(matches, keywords);
+    return sortByRelevance(matches, keywords, this.resolver());
   });
 
   setLevel(id: string) {

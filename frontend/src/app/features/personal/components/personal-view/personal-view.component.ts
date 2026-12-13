@@ -18,8 +18,11 @@ import { LocalDatePipe } from '../../../../pipes/local-date.pipe';
 import { projectErrorText } from '../../../notifications/utils/notification-text';
 import { ProjectNamesService } from '../../../projects/services/project-names.service';
 
-/** Coincidencia de la búsqueda con título, módulos o estado del proyecto. */
-function matchesSearch(p: Project, q: string): boolean {
+/**
+ * Coincidencia de la búsqueda con título, módulos o estado del proyecto, o con `names`: el
+ * nombre mostrado y los módulos y RA en los dos idiomas.
+ */
+function matchesSearch(p: Project, q: string, names: string[]): boolean {
   const title = (p.title || 'Proyecto sin título').toLowerCase();
   const modules = (
     p.modules?.join(', ') ||
@@ -27,7 +30,8 @@ function matchesSearch(p: Project, q: string): boolean {
     'Varios'
   ).toLowerCase();
   const status = (p.status || '').toLowerCase();
-  return title.includes(q) || modules.includes(q) || status.includes(q);
+  if (title.includes(q) || modules.includes(q) || status.includes(q)) return true;
+  return names.some((name) => name.toLowerCase().includes(q));
 }
 
 @Component({
@@ -94,7 +98,7 @@ export class PersonalViewComponent implements OnInit {
     const statusFilter = this.statusFilter();
     if (statusFilter !== 'ALL') list = list.filter((p) => p.status === statusFilter);
     const q = this.searchQuery().toLowerCase().trim();
-    if (q) list = list.filter((p) => matchesSearch(p, q));
+    if (q) list = list.filter((p) => matchesSearch(p, q, this.names.searchTexts(p)));
     return list;
   });
 

@@ -15,6 +15,7 @@ import { CE } from '../models/CE';
 import { RA } from '../models/RA';
 import { MapaModule } from '../models/MapaModule';
 import { Project } from '../models/Project';
+import { ActivityLog } from '../models/ActivityLog';
 
 vi.mock('mammoth', () => ({
   default: {
@@ -59,13 +60,15 @@ describe('Cobertura de ramas adicionales', () => {
     getFiles({ params: { id: 'directorio-inexistente-xyz' } }, resNoDir);
     expect(resNoDir.json).toHaveBeenCalledWith([]);
 
-    // Sin usuario el registro de cambios falla, pero la subida responde igual
+    // Si falla el registro de cambios, la subida responde igual
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const saveSpy = vi.spyOn(ActivityLog.prototype, 'save').mockRejectedValueOnce(new Error('caído'));
     const resNoFile2 = mockRes();
     await uploadFile({ file: { originalname: 'a.pdf' } }, resNoFile2);
     expect(resNoFile2.json).toHaveBeenCalledWith({ message: 'Archivo subido', filename: 'a.pdf' });
     expect(errorSpy).toHaveBeenCalled();
     errorSpy.mockRestore();
+    saveSpy.mockRestore();
   });
 
   it('updateSettings actualiza una configuración existente', async () => {

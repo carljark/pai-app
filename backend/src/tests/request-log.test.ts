@@ -91,6 +91,8 @@ describe('Registro de peticiones', () => {
 
   it('los secretos nunca se guardan', async () => {
     await request(app).post('/api/auth/register').send({ name: 'Ana', email: 'ana@test.com', password: 'secreta123' });
+    // Las cuentas nuevas quedan pendientes; hay que aprobarla para poder crear tokens
+    await mongoose.connection.collection('users').updateOne({ email: 'ana@test.com' }, { $set: { role: 'teacher' } });
     const login = await request(app).post('/api/auth/login').send({ email: 'ana@test.com', password: 'secreta123' });
     expect(login.body.token).toBeTruthy();
 
@@ -153,7 +155,12 @@ describe('Registro de peticiones', () => {
     mini.get('/api/falla', () => { throw new Error('Fallo'); });
     mini.get('/api/json-roto', (_req, res) => { res.type('json').send('{roto'); });
     await request(mini).get('/api/falla');
-    await request(mini).get('/api/json-roto');
+    // El cliente de pruebas no debe intentar interpretar el JSON roto
+    await request(mini).get('/api/json-roto').buffer(true).parse((res, done) => {
+      let text = '';
+      res.on('data', (chunk: Buffer) => { text += chunk; });
+      res.on('end', () => done(null, text));
+    });
     await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{no es json');
 
     expect((await waitForRequestLog({ path: '/api/falla' })).status).toBe(500);

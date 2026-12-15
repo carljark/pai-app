@@ -83,3 +83,7 @@ frontend/coverage/
 
 # Caché de Angular CLI si se ejecuta desde la raíz
 /.angular/
+
+# HTML autocontenido de la documentación (plan 280): se genera con npm run docs:html
+html/
+.cache/docs-html/

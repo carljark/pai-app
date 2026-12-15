@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `.agents/rules/` duplica AGENTS.md (con nombres de herramientas de Antigravity). Si hay conflicto, manda AGENTS.md.
 - Cada tarea termina con tests completos en verde, commit, push, CI en verde e integración en `main`. Esa integración despliega sola en el EC2 mediante GitHub Actions; hay que seguir el workflow con `gh run watch` (AGENTS.md §1). Acceso: `ssh -i ~/UJI/co2univ/co2univ-key.pem ubuntu@51.92.83.118`; procedimiento en `documentation/despliegue_produccion.md`. El hook `.claude/hooks/guard-bash.sh` solo bloquea operaciones git destructivas.
+- La documentación (`documentation/`, `planes/`, `tareas/`) se escribe en Markdown, que es la fuente. Para leerla o compartirla, `npm run docs:html -- <archivo.md>` genera en `html/` (fuera de git) un HTML de un solo archivo, sin JavaScript ni recursos externos. Ver `documentation/documentacion_html.md`.
 - Documentación, tareas y comentarios se redactan en castellano. Plan, rama `feature/NNN_*` y registro en `tareas/` de una misma tarea comparten el mismo número (AGENTS.md §1.1); calcúlalo en orden numérico, no alfabético: hay números de 2 y 3 dígitos.
 
 ## Grafo de código (Graphify)

@@ -1,6 +1,15 @@
 {
   "dependencies": {
+    "@mermaid-js/mermaid-cli": "^12.2.0",
     "cheerio": "^1.2.0",
-    "mammoth": "^1.12.1"
+    "katex": "^0.18.10",
+    "mammoth": "^1.12.1",
+    "marked": "^18.4.2",
+    "marked-gfm-heading-id": "^4.1.5",
+    "marked-katex-extension": "^5.1.13"
+  },
+  "scripts": {
+    "docs:html": "node scripts/docs-html/generar-html.mjs",
+    "test:docs": "node --test scripts/docs-html/*.test.mjs"
   }
 }

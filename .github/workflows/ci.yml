@@ -29,6 +29,22 @@ jobs:
       # Vitest + supertest + mongodb-memory-server, con el umbral de cobertura del 90 %
       - run: npm run test:cov
 
+  # Generador de HTML autocontenido de la documentación (plan 280). Sin Chrome: los diagramas
+  # mermaid se prueban con un render simulado, así que no hace falta descargar Chromium.
+  docs:
+    runs-on: ubuntu-latest
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run test:docs
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

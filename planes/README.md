@@ -4,6 +4,9 @@ Planes escritos con la skill `proponer-cambio` antes de implementar una tarea gr
 
 ## Planes
 
+- **[280 — Generador de HTML autocontenido para la documentación](280_plan_generador_html_documentacion.md)** · _Implementado (tarea 280)_  
+  `npm run docs:html` convierte los Markdown de `documentation/`, `planes/` y `tareas/` en páginas HTML de un solo archivo, sin JavaScript ni recursos externos, para leerlas en el móvil y adjuntarlas por WhatsApp o Teams. Los diagramas Mermaid salen como SVG y las fórmulas como MathML.
+
 - **[278 — Registro de toda la actividad de los usuarios](278_plan_registro_actividad_usuarios.md)** · _Implementado (tarea 278)_  
   Cada petición a la API, también las de rutas futuras, queda registrada para siempre en MongoDB (colección `requestlogs`) con su entrada y su salida saneadas: sin secretos y con los textos extensos sustituidos por una referencia. Se completan los eventos de negocio que faltan (inicio de sesión, acciones de administración, tokens…) y se añade una pestaña «Actividad» filtrable en el panel de administración.
 

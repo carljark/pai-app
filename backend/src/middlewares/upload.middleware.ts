@@ -1,8 +1,20 @@
 import multer from 'multer';
 import fs from 'fs';
 import path from 'path';
+import { keepRequestContext } from '../services/request-context';
 
-export const uploadMemory = multer({ storage: multer.memoryStorage() });
+const UPLOAD_METHODS = ['single', 'array', 'fields', 'any', 'none'] as const;
+
+/** Los middlewares de subida conservan el contexto de la petición (ver `keepRequestContext`). */
+const withRequestContext = (upload: multer.Multer): multer.Multer => {
+  for (const method of UPLOAD_METHODS) {
+    const original = (upload as any)[method].bind(upload);
+    (upload as any)[method] = (...args: unknown[]) => keepRequestContext(original(...args));
+  }
+  return upload;
+};
+
+export const uploadMemory = withRequestContext(multer({ storage: multer.memoryStorage() }));
 
 const diskStorage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -19,4 +31,4 @@ const diskStorage = multer.diskStorage({
   }
 });
 
-export const uploadDisk = multer({ storage: diskStorage });
+export const uploadDisk = withRequestContext(multer({ storage: diskStorage }));

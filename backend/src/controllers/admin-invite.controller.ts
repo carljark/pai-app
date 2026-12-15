@@ -4,6 +4,7 @@ import { unusablePassword } from '../services/access-link.service';
 import { deliverAccessLink } from '../services/access-delivery';
 import { mailLang } from '../services/access-mail';
 import { normalizeEmail } from './auth.controller';
+import { logActivity } from '../services/activity-log.service';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -31,6 +32,7 @@ export const inviteUser = async (req: Request, res: Response) => {
     if (await User.exists({ email })) return res.status(409).json({ error: 'El email ya está registrado' });
     const user = await User.create({ name, email, password: await unusablePassword(), role: 'teacher', invitePending: true });
     const delivery = await deliverAccessLink(user, 'invite', mailLang(req.body.lang));
+    await logActivity(req, 'ADMIN_INVITE_USER', { details: { targetUserId: String(user._id), targetEmail: email, mailSent: delivery.mailSent } });
     return res.status(201).json({ user: publicUser(user), ...delivery });
   } catch (err) {
     return res.status(500).json({ error: 'Error al invitar al usuario' });
@@ -44,6 +46,7 @@ export const resendInvitation = async (req: Request, res: Response) => {
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
     if (!user.invitePending) return res.status(409).json({ error: 'El usuario ya ha aceptado la invitación' });
     const delivery = await deliverAccessLink(user, 'invite', mailLang(req.body?.lang));
+    await logActivity(req, 'ADMIN_RESEND_INVITATION', { details: { targetUserId: String(user._id), mailSent: delivery.mailSent } });
     return res.json({ user: publicUser(user), ...delivery });
   } catch (err) {
     return res.status(500).json({ error: 'Error al reenviar la invitación' });

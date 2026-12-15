@@ -5,6 +5,7 @@ import { UserSession } from '../models/UserSession';
 import { deleteUserTokens } from '../services/api-token.service';
 import { OAuthGrant } from '../models/OAuthGrant';
 import { notifySessionChanged } from '../services/session-sync.service';
+import { anonymizeUserLogs, logActivity } from '../services/activity-log.service';
 
 export const getLogs = async (req: any, res: Response) => {
   try {
@@ -41,6 +42,7 @@ export const updateUserPermissions = async (req: any, res: Response) => {
     const user = await User.findByIdAndUpdate(id, updateData, { returnDocument: 'after' }).select('-password');
     if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
     notifySessionChanged(user._id.toString());
+    await logActivity(req, 'ADMIN_UPDATE_USER', { details: { targetUserId: id, targetEmail: user.email, changes: updateData } });
     res.json(user);
   } catch (err) {
     res.status(500).json({ error: 'Error al actualizar permisos' });
@@ -59,6 +61,9 @@ export const deleteUser = async (req: any, res: Response) => {
     await deleteUserTokens(user._id);
     await OAuthGrant.deleteMany({ userId: user._id });
     notifySessionChanged(user._id.toString());
+    // Derecho de supresión: sus registros se conservan, sin datos personales
+    await anonymizeUserLogs(user._id, user.email);
+    await logActivity(req, 'ADMIN_DELETE_USER', { details: { targetUserId: id } });
     res.json({ message: 'Usuario eliminado exitosamente' });
   } catch (err) {
     res.status(500).json({ error: 'Error al eliminar usuario' });

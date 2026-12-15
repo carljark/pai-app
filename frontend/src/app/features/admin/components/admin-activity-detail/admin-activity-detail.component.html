@@ -1,0 +1,49 @@
+<article class="admin-activity-detail" aria-labelledby="admin-activity-detail-title">
+  <header class="admin-activity-detail__header">
+    <h3 id="admin-activity-detail-title" class="admin-activity-detail__title">
+      {{ t().adminActivityDetailTitle }}
+    </h3>
+    <button type="button" class="btn-secondary" (click)="closed.emit()">
+      {{ t().adminActivityClose }}
+    </button>
+  </header>
+
+  <dl class="admin-activity-detail__facts">
+    <dt class="admin-activity-detail__term">{{ entry().method }}</dt>
+    <dd class="admin-activity-detail__value">
+      <code>{{ entry().path }}</code>
+    </dd>
+    @if (entry().route; as route) {
+      <dt class="admin-activity-detail__term">{{ t().adminActivityRoute }}</dt>
+      <dd class="admin-activity-detail__value">
+        <code>{{ route }}</code>
+      </dd>
+    }
+    <dt class="admin-activity-detail__term">{{ t().adminActivityUser }}</dt>
+    <dd class="admin-activity-detail__value">{{ userText() }}</dd>
+    <dt class="admin-activity-detail__term">{{ t().adminActivityWhen }}</dt>
+    <dd class="admin-activity-detail__value">
+      {{ entry().createdAt | localDate: 'medium' }} · {{ entry().status }} ·
+      {{ entry().durationMs }} ms
+    </dd>
+    <dt class="admin-activity-detail__term">{{ t().adminActivityOrigin }}</dt>
+    <dd class="admin-activity-detail__value">{{ originText() }}</dd>
+    @if (entry().parentRequestId; as parent) {
+      <dt class="admin-activity-detail__term">{{ t().adminActivityParent }}</dt>
+      <dd class="admin-activity-detail__value">
+        <code>{{ parent }}</code>
+      </dd>
+    }
+  </dl>
+
+  @for (section of sections(); track section.field) {
+    <section class="admin-activity-detail__section">
+      <h4 class="admin-activity-detail__label">{{ section.label }}</h4>
+      @if (section.json; as json) {
+        <pre class="admin-activity-detail__json">{{ json }}</pre>
+      } @else {
+        <p class="admin-activity-detail__empty">{{ t().adminActivityNoData }}</p>
+      }
+    </section>
+  }
+</article>

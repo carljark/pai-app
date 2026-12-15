@@ -1,0 +1,101 @@
+<form class="admin-activity-filters" (submit)="submit($event)">
+  <label class="admin-activity-filters__field">
+    <span class="admin-activity-filters__label">{{ t().adminActivityUser }}</span>
+    <select
+      id="activity-user"
+      class="admin-activity-filters__control"
+      (change)="setText('userId', $event)"
+    >
+      <option value="" [selected]="draft().userId === ''">{{ t().adminActivityAllUsers }}</option>
+      @for (user of admin.users(); track user._id) {
+        <option [value]="user._id" [selected]="draft().userId === user._id">
+          {{ user.name }} ({{ user.email }})
+        </option>
+      }
+    </select>
+  </label>
+
+  @if (mode() === 'events') {
+    <label class="admin-activity-filters__field">
+      <span class="admin-activity-filters__label">{{ t().adminActivityAction }}</span>
+      <select
+        id="activity-action"
+        class="admin-activity-filters__control"
+        (change)="setText('action', $event)"
+      >
+        <option value="" [selected]="draft().action === ''">
+          {{ t().adminActivityAllActions }}
+        </option>
+        @for (action of actions(); track action) {
+          <option [value]="action" [selected]="draft().action === action">
+            {{ actionLabel(action) }}
+          </option>
+        }
+      </select>
+    </label>
+  } @else {
+    <label class="admin-activity-filters__field">
+      <span class="admin-activity-filters__label">{{ t().adminActivityRoute }}</span>
+      <input
+        id="activity-route"
+        type="search"
+        class="admin-activity-filters__control"
+        [value]="draft().route"
+        [placeholder]="t().adminActivityRoutePlaceholder"
+        (input)="setText('route', $event)"
+      />
+    </label>
+    <label class="admin-activity-filters__field">
+      <span class="admin-activity-filters__label">{{ t().adminActivityMethod }}</span>
+      <select
+        id="activity-method"
+        class="admin-activity-filters__control"
+        (change)="setText('method', $event)"
+      >
+        <option value="" [selected]="draft().method === ''">
+          {{ t().adminActivityAllMethods }}
+        </option>
+        @for (method of methods; track method) {
+          <option [value]="method" [selected]="draft().method === method">{{ method }}</option>
+        }
+      </select>
+    </label>
+    <label class="admin-activity-filters__check">
+      <input
+        id="activity-reads"
+        type="checkbox"
+        [checked]="draft().includeReads"
+        (change)="setIncludeReads($event)"
+      />
+      {{ t().adminActivityIncludeReads }}
+    </label>
+  }
+
+  <label class="admin-activity-filters__field">
+    <span class="admin-activity-filters__label">{{ t().adminActivityFrom }}</span>
+    <input
+      id="activity-from"
+      type="date"
+      class="admin-activity-filters__control"
+      [value]="draft().from"
+      (change)="setText('from', $event)"
+    />
+  </label>
+  <label class="admin-activity-filters__field">
+    <span class="admin-activity-filters__label">{{ t().adminActivityTo }}</span>
+    <input
+      id="activity-to"
+      type="date"
+      class="admin-activity-filters__control"
+      [value]="draft().to"
+      (change)="setText('to', $event)"
+    />
+  </label>
+
+  <div class="admin-activity-filters__actions">
+    <button type="submit" class="btn-primary">{{ t().adminActivitySearch }}</button>
+    <button type="button" class="btn-secondary" (click)="clear()">
+      {{ t().adminActivityClear }}
+    </button>
+  </div>
+</form>

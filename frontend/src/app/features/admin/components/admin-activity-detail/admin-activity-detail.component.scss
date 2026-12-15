@@ -1,0 +1,76 @@
+@use '../../../../../styles/variables' as variables;
+@use '../admin-panel' as panel;
+
+.admin-activity-detail {
+  @include panel.card;
+  display: flex;
+  flex-direction: column;
+  gap: variables.$spacing-3;
+  margin-top: variables.$spacing-5;
+  border-color: variables.$color-primary;
+  min-width: 0;
+}
+
+.admin-activity-detail__header {
+  @include panel.header;
+  margin-bottom: 0;
+}
+
+.admin-activity-detail__title {
+  @include panel.title;
+}
+
+.admin-activity-detail__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: variables.$spacing-1 variables.$spacing-3;
+  margin: 0;
+  font-size: variables.$font-size-sm;
+}
+
+.admin-activity-detail__term {
+  color: variables.$color-text-muted;
+  font-weight: variables.$font-weight-semibold;
+}
+
+.admin-activity-detail__value {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-activity-detail__section {
+  display: flex;
+  flex-direction: column;
+  gap: variables.$spacing-1;
+  min-width: 0;
+}
+
+.admin-activity-detail__label {
+  margin: 0;
+  font-size: variables.$font-size-sm;
+  color: variables.$color-text-main;
+}
+
+.admin-activity-detail__json {
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: variables.$spacing-3;
+  border-radius: variables.$border-radius-md;
+  border: 1px solid variables.$color-border;
+  background: variables.$color-surface;
+  font-size: variables.$font-size-xs;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-activity-detail__empty {
+  @include panel.muted-small;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .admin-activity-detail__facts {
+    grid-template-columns: 1fr;
+  }
+}

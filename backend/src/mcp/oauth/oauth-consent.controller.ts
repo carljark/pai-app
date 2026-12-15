@@ -4,6 +4,7 @@ import { OAuthGrant } from '../../models/OAuthGrant';
 import { hashToken } from '../../services/api-token.service';
 import { clientsStore, randomToken } from './oauth-provider';
 import { AUTH_CODE_TTL_MS, publicUrl } from './oauth-config';
+import { logActivity } from '../../services/activity-log.service';
 
 const findRequest = (requestId: string) =>
   OAuthRequest.findOne({ requestId, expiresAt: { $gt: new Date() } }).lean<any>();
@@ -65,7 +66,9 @@ export const answerAuthorizationRequest = async (req: any, res: Response) => {
   try {
     const request = await OAuthRequest.findOneAndDelete({ requestId: String(req.params.id), expiresAt: { $gt: new Date() } }).lean<any>();
     if (!request) return res.status(404).json({ error: 'La petición de autorización no existe o ha caducado' });
-    if (req.body?.approve !== true) {
+    const approved = req.body?.approve === true;
+    await logActivity(req, approved ? 'OAUTH_APPROVE' : 'OAUTH_DENY', { details: { clientId: request.clientId } });
+    if (!approved) {
       return res.json({ redirectUrl: callbackUrl(request.redirectUri, { error: 'access_denied', state: request.state }) });
     }
     const code = await createGrant(request, req.user._id);
@@ -92,6 +95,7 @@ export const revokeGrant = async (req: any, res: Response) => {
   try {
     const result = await OAuthGrant.deleteOne({ _id: String(req.params.id), userId: req.user._id }).catch(() => ({ deletedCount: 0 }));
     if (result.deletedCount !== 1) return res.status(404).json({ error: 'Aplicación no encontrada' });
+    await logActivity(req, 'OAUTH_REVOKE', { details: { grantId: String(req.params.id) } });
     res.json({ message: 'Aplicación desconectada' });
   } catch {
     res.status(500).json({ error: 'Error al desconectar la aplicación' });

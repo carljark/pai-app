@@ -3,6 +3,7 @@ import type { AuthRequest } from '../middlewares/auth.middleware';
 import {
   SolicitudError, actualizarSolicitud, crearSolicitud, listarDeUsuario, listarTodas, ofertaConDisponibilidad,
 } from '../services/solicitudes.service';
+import { logActivity } from '../services/activity-log.service';
 
 const responderError = (res: Response, error: unknown) => {
   if (error instanceof SolicitudError) return res.status(error.status).json({ error: error.message });
@@ -16,7 +17,9 @@ export const getOferta = (_req: AuthRequest, res: Response) => res.json(ofertaCo
 /** `POST /api/solicitudes`: un docente pide su centro y sus ciclos. */
 export const createSolicitud = async (req: AuthRequest, res: Response) => {
   try {
-    return res.status(201).json(await crearSolicitud(req.user, req.body));
+    const solicitud: any = await crearSolicitud(req.user, req.body);
+    await logActivity(req, 'CREATE_SOLICITUD', { details: { solicitudId: String(solicitud?._id) } });
+    return res.status(201).json(solicitud);
   } catch (error) {
     return responderError(res, error);
   }
@@ -43,7 +46,9 @@ export const listSolicitudes = async (_req: AuthRequest, res: Response) => {
 /** `PATCH /api/admin/solicitudes/:id`: estado, notas y ciclos (solo administradores). */
 export const updateSolicitud = async (req: AuthRequest, res: Response) => {
   try {
-    return res.json(await actualizarSolicitud(String(req.params.id), req.body));
+    const solicitud: any = await actualizarSolicitud(String(req.params.id), req.body);
+    await logActivity(req, 'UPDATE_SOLICITUD', { details: { solicitudId: String(req.params.id), campos: Object.keys(req.body ?? {}) } });
+    return res.json(solicitud);
   } catch (error) {
     return responderError(res, error);
   }

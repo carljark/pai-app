@@ -1,0 +1,94 @@
+@use '../../../../../styles/variables' as variables;
+@use '../admin-panel' as panel;
+
+.admin-activity-list {
+  @include panel.list(600px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-activity-list__item {
+  @include panel.card;
+  display: flex;
+  flex-direction: column;
+  gap: variables.$spacing-1;
+  min-width: 0;
+  border-left: 4px solid variables.$color-primary;
+}
+
+.admin-activity-list__item--error {
+  border-left-color: variables.$color-danger;
+}
+
+.admin-activity-list__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: variables.$spacing-2;
+}
+
+.admin-activity-list__action {
+  font-weight: variables.$font-weight-semibold;
+  color: variables.$color-text-main;
+}
+
+.admin-activity-list__request {
+  font-size: variables.$font-size-sm;
+  color: variables.$color-text-main;
+  overflow-wrap: anywhere;
+}
+
+.admin-activity-list__date {
+  @include panel.muted-small;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-activity-list__user,
+.admin-activity-list__details {
+  @include panel.muted-small;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-activity-list__project {
+  margin: 0;
+  color: variables.$color-primary;
+  font-weight: variables.$font-weight-medium;
+}
+
+.admin-activity-list__meta {
+  @include panel.muted-small;
+  display: flex;
+  flex-wrap: wrap;
+  gap: variables.$spacing-3;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-activity-list__status {
+  @include panel.tag;
+  background: variables.$color-success-bg;
+  color: variables.$color-primary-dark;
+}
+
+.admin-activity-list__status--error {
+  background: variables.$color-danger-bg;
+  color: variables.$color-danger;
+}
+
+.admin-activity-list__source {
+  @include panel.tag;
+  background: variables.$color-info-bg;
+  color: variables.$color-info;
+}
+
+.admin-activity-list__open {
+  align-self: flex-start;
+  margin-top: variables.$spacing-1;
+}
+
+.admin-activity-list__empty {
+  @include panel.empty;
+}

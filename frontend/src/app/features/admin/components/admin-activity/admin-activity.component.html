@@ -1,0 +1,75 @@
+<section class="admin-activity" aria-labelledby="admin-activity-title">
+  <div class="admin-activity__header">
+    <div>
+      <h2 id="admin-activity-title" class="admin-activity__title">{{ t().adminActivityTitle }}</h2>
+      @if (statsText(); as stats) {
+        <p class="admin-activity__stats">{{ stats }}</p>
+      }
+    </div>
+    <button type="button" class="btn-secondary" (click)="audit.init()">
+      {{ t().adminActivityRefresh }}
+    </button>
+  </div>
+  <p class="admin-activity__intro">{{ t().adminActivityIntro }}</p>
+
+  <div class="admin-activity__modes" role="group" [attr.aria-label]="t().adminActivityModeLabel">
+    @for (mode of modes; track mode) {
+      <button
+        type="button"
+        class="admin-activity__mode"
+        [class.admin-activity__mode--active]="audit.mode() === mode"
+        [attr.aria-pressed]="audit.mode() === mode"
+        (click)="audit.setMode(mode)"
+      >
+        {{ modeLabel(mode) }}
+      </button>
+    }
+  </div>
+
+  <app-admin-activity-filters
+    [mode]="audit.mode()"
+    [actions]="audit.actions()"
+    [filters]="audit.filters()"
+    (apply)="audit.applyFilters($event)"
+  />
+
+  @if (audit.error()) {
+    <p class="admin-activity__message admin-activity__message--error">
+      {{ t().adminActivityError }}
+    </p>
+  } @else if (audit.loading()) {
+    <p class="admin-activity__message">{{ t().adminActivityLoading }}</p>
+  } @else {
+    <app-admin-activity-list
+      [mode]="audit.mode()"
+      [events]="audit.events()"
+      [requests]="audit.requests()"
+      (openRequest)="audit.openRequest($event)"
+      (openRequestById)="audit.openRequestById($event)"
+    />
+  }
+
+  <nav class="admin-activity__pager" [attr.aria-label]="pageText()">
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="audit.page() <= 1"
+      (click)="audit.goToPage(audit.page() - 1)"
+    >
+      {{ t().adminActivityPrev }}
+    </button>
+    <span class="admin-activity__page">{{ pageText() }}</span>
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="audit.page() >= audit.totalPages()"
+      (click)="audit.goToPage(audit.page() + 1)"
+    >
+      {{ t().adminActivityNext }}
+    </button>
+  </nav>
+
+  @if (audit.selected(); as entry) {
+    <app-admin-activity-detail [entry]="entry" (closed)="audit.closeDetail()" />
+  }
+</section>

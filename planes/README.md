@@ -4,6 +4,9 @@ Planes escritos con la skill `proponer-cambio` antes de implementar una tarea gr
 
 ## Planes
 
+- **[278 — Registro de toda la actividad de los usuarios](278_plan_registro_actividad_usuarios.md)** · _Implementado (tarea 278)_  
+  Cada petición a la API, también las de rutas futuras, queda registrada para siempre en MongoDB (colección `requestlogs`) con su entrada y su salida saneadas: sin secretos y con los textos extensos sustituidos por una referencia. Se completan los eventos de negocio que faltan (inicio de sesión, acciones de administración, tokens…) y se añade una pestaña «Actividad» filtrable en el panel de administración.
+
 - **[274 — Invitaciones con enlace y recuperación de contraseña por correo](274_plan_invitaciones_y_recuperacion_contrasena.md)** · _Implementado (tarea 274)_  
   El administrador invita con un enlace de un solo uso para elegir la contraseña y entrar, que se envía por correo o se copia, y el inicio de sesión ofrece «¿Has olvidado la contraseña?». El correo sale por SMTP con nodemailer, como en trincaunt.
 

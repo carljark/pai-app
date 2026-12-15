@@ -1,0 +1,57 @@
+@use '../../../../../styles/variables' as variables;
+@use '../admin-panel' as panel;
+
+.admin-activity-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: variables.$spacing-3;
+  margin-bottom: variables.$spacing-4;
+  padding: variables.$spacing-4;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface-alt;
+}
+
+.admin-activity-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: variables.$spacing-1;
+  min-width: 0;
+}
+
+.admin-activity-filters__label {
+  @include panel.muted-small;
+  font-weight: variables.$font-weight-medium;
+}
+
+.admin-activity-filters__control {
+  width: 100%;
+  min-width: 0;
+  padding: variables.$spacing-2;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-md;
+  background: variables.$color-surface;
+  color: variables.$color-text-main;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-border-focus;
+    outline-offset: 1px;
+  }
+}
+
+.admin-activity-filters__check {
+  display: flex;
+  align-items: center;
+  gap: variables.$spacing-2;
+  min-height: 2.5rem;
+  @include panel.muted-small;
+}
+
+.admin-activity-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: variables.$spacing-2;
+  grid-column: 1 / -1;
+}

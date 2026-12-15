@@ -1,0 +1,69 @@
+<ul class="admin-activity-list">
+  @if (mode() === 'events') {
+    @for (event of events(); track event._id) {
+      <li class="admin-activity-list__item">
+        <div class="admin-activity-list__row">
+          <span class="admin-activity-list__action">{{ actionLabel(event.action) }}</span>
+          <time class="admin-activity-list__date">{{ event.createdAt | localDate: 'short' }}</time>
+        </div>
+        <p class="admin-activity-list__user">{{ eventUser(event) }}</p>
+        @if (event.projectId?.title; as title) {
+          <p class="admin-activity-list__project">{{ title }}</p>
+        }
+        @if (eventDetails(event); as details) {
+          <p class="admin-activity-list__details">{{ details }}</p>
+        }
+        @if (event.requestId; as requestId) {
+          <button
+            type="button"
+            class="btn-secondary admin-activity-list__open"
+            (click)="openRequestById.emit(requestId)"
+          >
+            {{ t().adminActivitySeeRequest }}
+          </button>
+        }
+      </li>
+    } @empty {
+      <li class="admin-activity-list__empty">{{ t().adminActivityEmpty }}</li>
+    }
+  } @else {
+    @for (request of requests(); track request._id) {
+      <li
+        class="admin-activity-list__item"
+        [class.admin-activity-list__item--error]="isError(request)"
+      >
+        <div class="admin-activity-list__row">
+          <code class="admin-activity-list__request">{{ request.method }} {{ request.path }}</code>
+          <time class="admin-activity-list__date">{{
+            request.createdAt | localDate: 'short'
+          }}</time>
+        </div>
+        <p class="admin-activity-list__user">{{ requestUser(request) }}</p>
+        <p class="admin-activity-list__meta">
+          <span
+            class="admin-activity-list__status"
+            [class.admin-activity-list__status--error]="isError(request)"
+          >
+            {{ request.status }}
+          </span>
+          <span>{{ request.durationMs }} ms</span>
+          @if (request.source; as source) {
+            <span class="admin-activity-list__source">{{ source }}</span>
+          }
+          @if (request.aborted) {
+            <span>{{ t().adminActivityInterrupted }}</span>
+          }
+        </p>
+        <button
+          type="button"
+          class="btn-secondary admin-activity-list__open"
+          (click)="openRequest.emit(request._id)"
+        >
+          {{ t().adminActivityDetail }}
+        </button>
+      </li>
+    } @empty {
+      <li class="admin-activity-list__empty">{{ t().adminActivityEmpty }}</li>
+    }
+  }
+</ul>

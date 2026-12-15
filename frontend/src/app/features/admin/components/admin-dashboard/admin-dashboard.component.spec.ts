@@ -9,6 +9,7 @@ import { AdminUsersComponent } from '../admin-users/admin-users.component';
 import { AdminAnalyticsComponent } from '../admin-analytics/admin-analytics.component';
 import { AdminFeedbackComponent } from '../admin-feedback/admin-feedback.component';
 import { AdminLogsComponent } from '../admin-logs/admin-logs.component';
+import { AdminActivityComponent } from '../admin-activity/admin-activity.component';
 
 // Cada sección tiene su propio spec; aquí solo se comprueba que el panel las reúne todas
 const SECTIONS = [
@@ -19,6 +20,7 @@ const SECTIONS = [
   'app-admin-analytics',
   'app-admin-feedback',
   'app-admin-logs',
+  'app-admin-activity',
 ];
 const stub = (selector: string) =>
   Component({ selector, standalone: true, template: '' })(class {});
@@ -36,6 +38,7 @@ describe('AdminDashboardComponent', () => {
             AdminAnalyticsComponent,
             AdminFeedbackComponent,
             AdminLogsComponent,
+            AdminActivityComponent,
           ],
         },
         add: { imports: SECTIONS.map(stub) },

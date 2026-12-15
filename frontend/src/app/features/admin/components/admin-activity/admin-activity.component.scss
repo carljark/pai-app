@@ -1,0 +1,79 @@
+@use '../../../../../styles/variables' as variables;
+@use '../admin-panel' as panel;
+
+.admin-activity {
+  @include panel.panel;
+}
+
+.admin-activity__header {
+  @include panel.header;
+}
+
+.admin-activity__title {
+  @include panel.title;
+}
+
+.admin-activity__stats {
+  @include panel.muted-small;
+  margin: variables.$spacing-1 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-activity__intro {
+  @include panel.intro;
+  margin: 0 0 variables.$spacing-4;
+}
+
+.admin-activity__modes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: variables.$spacing-1;
+  padding: variables.$spacing-1;
+  margin-bottom: variables.$spacing-4;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface-alt;
+}
+
+.admin-activity__mode {
+  border: 0;
+  border-radius: variables.$border-radius-md;
+  padding: variables.$spacing-2 variables.$spacing-4;
+  background: transparent;
+  color: variables.$color-text-muted;
+  font-weight: variables.$font-weight-medium;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid variables.$color-border-focus;
+    outline-offset: 2px;
+  }
+}
+
+.admin-activity__mode--active {
+  background: variables.$color-surface;
+  color: variables.$color-primary-dark;
+  box-shadow: variables.$shadow-sm;
+}
+
+.admin-activity__message {
+  @include panel.empty;
+}
+
+.admin-activity__message--error {
+  color: variables.$color-danger;
+}
+
+.admin-activity__pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: variables.$spacing-3;
+  margin-top: variables.$spacing-4;
+}
+
+.admin-activity__page {
+  @include panel.muted-small;
+  font-variant-numeric: tabular-nums;
+}

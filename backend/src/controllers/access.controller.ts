@@ -4,6 +4,7 @@ import { AccessLinkError, consumeAccessLink, type AccessPurpose } from '../servi
 import { deliverAccessLink } from '../services/access-delivery';
 import { mailLang } from '../services/access-mail';
 import { AttemptLimiter } from '../services/attempt-limiter';
+import { logActivity } from '../services/activity-log.service';
 import { maskEmail, normalizeEmail, sessionResponse } from './auth.controller';
 
 /** Peticiones de recuperación: 5 por correo y 5 por IP cada 15 minutos. */
@@ -24,6 +25,7 @@ export const forgotPassword = async (req: Request, res: Response) => {
     const user = email ? await User.findOne({ email }) : null;
     if (user) {
       const { mailSent } = await deliverAccessLink(user, 'reset', mailLang(req.body.lang));
+      await logActivity(req, 'PASSWORD_RESET_REQUESTED', { userId: user._id, details: { mailSent } });
       console.log(`[Auth] Recuperación de contraseña para ${maskEmail(email)} (correo enviado: ${mailSent}).`);
     }
     return res.json(FORGOT_REPLY);
@@ -32,10 +34,14 @@ export const forgotPassword = async (req: Request, res: Response) => {
   }
 };
 
+const ACCESS_EVENTS: Record<AccessPurpose, string> = { reset: 'PASSWORD_RESET', invite: 'ACCEPT_INVITATION' };
+
 /** Usa un enlace de un solo uso para fijar la contraseña y responde con la sesión iniciada. */
 const completeAccess = (purpose: AccessPurpose) => async (req: Request, res: Response) => {
   try {
     const user = await consumeAccessLink(req.body.token, purpose, req.body.password);
+    res.locals.actor = user;
+    await logActivity(req, ACCESS_EVENTS[purpose], { userId: user._id });
     return res.json(sessionResponse(user));
   } catch (err) {
     if (err instanceof AccessLinkError) return res.status(400).json({ error: err.message });

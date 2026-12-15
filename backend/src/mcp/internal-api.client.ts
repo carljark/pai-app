@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../middlewares/auth.middleware';
 import type { ResolvedToken } from '../services/api-token.service';
+import { currentRequest } from '../services/request-context';
+import { INTERNAL_SOURCE_HEADER, PARENT_REQUEST_HEADER } from '../middlewares/request-log.middleware';
 
 /** Duración del JWT interno con el que las herramientas MCP llaman a la API como el usuario. */
 export const INTERNAL_TOKEN_TTL = '5m';
@@ -43,6 +45,17 @@ const parseBody = async (response: Response): Promise<any> => {
   }
 };
 
+/** Cabeceras de las llamadas internas; el registro de peticiones las enlaza con la petición MCP. */
+const internalHeaders = (token: string): Record<string, string> => {
+  const parent = currentRequest()?.requestId;
+  return {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+    [INTERNAL_SOURCE_HEADER]: 'mcp',
+    ...(parent ? { [PARENT_REQUEST_HEADER]: parent } : {})
+  };
+};
+
 /**
  * Cliente de la API REST de Plappin con la identidad del usuario del token. Las herramientas MCP
  * pasan así por los mismos middlewares y validaciones que la web (permisos, IA, turno de edición…).
@@ -57,7 +70,7 @@ export const createInternalApi = (user: ResolvedToken['user']): InternalApi => {
     async request(method, path, options = {}) {
       const response = await fetch(buildUrl(path, options.query), {
         method,
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        headers: internalHeaders(token),
         ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {})
       });
       const data = await parseBody(response);

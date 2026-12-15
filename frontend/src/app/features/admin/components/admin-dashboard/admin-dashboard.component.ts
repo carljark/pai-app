@@ -6,6 +6,7 @@ import { AdminUsersComponent } from '../admin-users/admin-users.component';
 import { AdminAnalyticsComponent } from '../admin-analytics/admin-analytics.component';
 import { AdminFeedbackComponent } from '../admin-feedback/admin-feedback.component';
 import { AdminLogsComponent } from '../admin-logs/admin-logs.component';
+import { AdminActivityComponent } from '../admin-activity/admin-activity.component';
 
 /** Panel de administración: cada sección es un componente propio que carga sus datos. */
 @Component({
@@ -19,6 +20,7 @@ import { AdminLogsComponent } from '../admin-logs/admin-logs.component';
     AdminAnalyticsComponent,
     AdminFeedbackComponent,
     AdminLogsComponent,
+    AdminActivityComponent,
   ],
   templateUrl: './admin-dashboard.component.html',
 })

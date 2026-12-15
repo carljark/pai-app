@@ -10,6 +10,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Cada tarea termina con tests completos en verde, commit, push, CI en verde e integración en `main`. Esa integración despliega sola en el EC2 mediante GitHub Actions; hay que seguir el workflow con `gh run watch` (AGENTS.md §1). Acceso: `ssh -i ~/UJI/co2univ/co2univ-key.pem ubuntu@51.92.83.118`; procedimiento en `documentation/despliegue_produccion.md`. El hook `.claude/hooks/guard-bash.sh` solo bloquea operaciones git destructivas.
 - Documentación, tareas y comentarios se redactan en castellano. Plan, rama `feature/NNN_*` y registro en `tareas/` de una misma tarea comparten el mismo número (AGENTS.md §1.1); calcúlalo en orden numérico, no alfabético: hay números de 2 y 3 dígitos.
 
+## Grafo de código (Graphify)
+
+- **Antes de cualquier tarea sobre el código**, y antes de leerlo a mano, sigue la skill `consultar-grafo` (`.claude/skills/consultar-grafo/SKILL.md`): consulta el grafo de Graphify (`carljark/pai-app`), comprueba que su commit coincide con `HEAD` y confirma con grep lo que el grafo no resuelve. Antes del commit, úsalo para localizar los tests afectados.
+
 ## Estructura y comandos
 
 - Dos paquetes npm independientes (sin workspaces): `backend/` y `frontend/`, cada uno con su `package-lock.json`. Node 22 (`.nvmrc`). El `package.json` raíz solo sirve a scripts sueltos.

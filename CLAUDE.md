@@ -20,6 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Dos paquetes npm independientes (sin workspaces): `backend/` y `frontend/`, cada uno con su `package-lock.json`. Node 22 (`.nvmrc`). El `package.json` raíz solo sirve a scripts sueltos.
 - **backend/**: Express 5 + Mongoose, ESM, ejecutado con `tsx` (sin paso de build). tsconfig estricto con `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` y `verbatimModuleSyntax` (usa `import type`).
   - Tests: Vitest + supertest + `mongodb-memory-server` en `backend/src/tests/*.test.ts`, secuenciales. Umbral 90 % en todas las métricas.
+  - Si el binario de `mongodb-memory-server` no arranca (equipo sin AVX o sin `libcrypto.so.1.1`), `./scripts/test-backend-docker.sh [args de vitest]` ejecuta los tests contra un `mongo:4.4` desechable en Docker (`MONGO_TEST_URI`). Ver `documentation/tests_backend_mongo_docker.md`.
 - **frontend/**: Angular standalone zoneless, Vitest vía `@angular/build:unit-test`; specs `*.spec.ts` junto al código.
   - `npm test` además ejecuta `check-coverage.js` (90 % global **y por archivo**; en `.html` 80 % de funciones) y `check-zoneless.js`.
   - Prettier (`frontend/.prettierrc`) se aplica automáticamente tras cada edición mediante un hook.

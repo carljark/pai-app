@@ -334,9 +334,11 @@ describe('AI Service - Gemini desactivado y peticiones sin razonamiento', () => 
     errorSpy.mockRestore();
   });
 
-  it('si falla DeepSeek intenta GPT-6 Luna y después los gratuitos, en ese orden', async () => {
+  it('si falla DeepSeek intenta GPT-6 Luna, Gemini 4 y después los gratuitos, en ese orden', async () => {
     const failure = { ok: false, status: 503, text: async () => 'Saturado' };
     const fetchMock = vi.fn()
+      .mockResolvedValueOnce(failure)
+      .mockResolvedValueOnce(failure)
       .mockResolvedValueOnce(failure)
       .mockResolvedValueOnce(failure)
       .mockResolvedValueOnce({ ok: true, json: async () => ({ choices: [{ message: { content: 'Libre' } }] }) });
@@ -348,12 +350,16 @@ describe('AI Service - Gemini desactivado y peticiones sin razonamiento', () => 
     expect(fetchMock.mock.calls.map((_, i) => sentBody(fetchMock, i).model)).toEqual([
       'deepseek/deepseek-v4.1-flash',
       'openai/gpt-6-luna',
+      'google/gemini-4-hydrogen',
+      'google/gemini-4-neon',
       'openrouter/free'
     ]);
     expect(res.requestedModel).toBe('openrouter/free');
     expect(res.cascadeLog).toEqual([
       'deepseek/deepseek-v4.1-flash: Error en OpenRouter (503): Saturado',
       'openai/gpt-6-luna: Error en OpenRouter (503): Saturado',
+      'google/gemini-4-hydrogen: Error en OpenRouter (503): Saturado',
+      'google/gemini-4-neon: Error en OpenRouter (503): Saturado',
       'openrouter/free: OK'
     ]);
     warnSpy.mockRestore();

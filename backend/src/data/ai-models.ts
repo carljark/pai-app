@@ -35,6 +35,9 @@ export const GEMINI_AVAILABLE_MODELS: AiModelCatalogEntry[] = [
 export const OPENROUTER_AVAILABLE_MODELS: AiModelCatalogEntry[] = [
   { value: 'deepseek/deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash', provider: 'openrouter', reasoningEffort: true },
   { value: 'openai/gpt-6-luna', label: 'GPT-6 Luna (OpenAI)', provider: 'openrouter', reasoningEffort: true },
+  // Gemini 4 vía OpenRouter (no por la API directa de Gemini). OpenRouter declara `reasoning` y `reasoning_effort`.
+  { value: 'google/gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Google)', provider: 'openrouter', reasoningEffort: true },
+  { value: 'google/gemini-4-neon', label: 'Gemini 4 Neon (Google)', provider: 'openrouter', reasoningEffort: true },
   { value: 'openrouter/free', label: 'Auto Gratuito (Router automático)', provider: 'openrouter' },
   { value: 'dots-studio/dots-3-note-preview:free', label: 'Dots3 Note 512k (Documentos)', provider: 'openrouter' },
   { value: 'inclusionai/ling-3.0-flash-vl:free', label: 'Ling 3.0 Flash (Rápido)', provider: 'openrouter' },
@@ -79,7 +82,7 @@ export const modelFitsProvider = (provider: AiProviderId, model: string): boolea
   provider === 'openrouter' ? model.includes('/') : !model.includes('/');
 
 export const GEMINI_MODEL_CASCADE: string[] = GEMINI_AVAILABLE_MODELS.map(m => m.value);
-/** Orden de reintento en OpenRouter: DeepSeek (por defecto), GPT-6 Luna y después los gratuitos. */
+/** Orden de reintento en OpenRouter: DeepSeek (por defecto), GPT-6 Luna, Gemini 4 Hydrogen y Neon, y después los gratuitos. */
 export const OPENROUTER_MODEL_CASCADE: string[] = OPENROUTER_AVAILABLE_MODELS.map(m => m.value);
 export const GEMINI_MODELS_WITH_THINKING_LEVEL = new Set(
   GEMINI_AVAILABLE_MODELS.filter(m => m.thinkingLevel).map(m => m.value)

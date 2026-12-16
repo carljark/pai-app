@@ -5,7 +5,9 @@ import {
   AI_PROVIDER_CATALOG,
   GEMINI_AVAILABLE_MODELS,
   DEFAULT_GEMINI_MODEL,
-  GEMINI_MODEL_CASCADE
+  GEMINI_MODEL_CASCADE,
+  OPENROUTER_AVAILABLE_MODELS,
+  OPENROUTER_MODELS_WITH_REASONING_EFFORT
 } from '../data/ai-models';
 
 describe('AI models catalog', () => {
@@ -13,6 +15,14 @@ describe('AI models catalog', () => {
     expect(GEMINI_AVAILABLE_MODELS.map(m => m.value)).toEqual(['gemini-3.6-flash']);
     expect(DEFAULT_GEMINI_MODEL).toBe('gemini-3.6-flash');
     expect(GEMINI_MODEL_CASCADE).toEqual(['gemini-3.6-flash']);
+  });
+
+  it('ofrece Gemini 4 Hydrogen y Neon a través de OpenRouter, con reasoning_effort', () => {
+    for (const value of ['google/gemini-4-hydrogen', 'google/gemini-4-neon']) {
+      expect(OPENROUTER_AVAILABLE_MODELS.find(m => m.value === value)).toMatchObject({ provider: 'openrouter', reasoningEffort: true });
+      expect(OPENROUTER_MODELS_WITH_REASONING_EFFORT.has(value)).toBe(true);
+      expect(GEMINI_AVAILABLE_MODELS.some(m => m.value === value)).toBe(false);
+    }
   });
 
   it('todos los modelos declaran un proveedor válido', () => {

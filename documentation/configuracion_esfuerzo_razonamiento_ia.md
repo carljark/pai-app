@@ -78,12 +78,16 @@ El backend añade `reasoning_effort: "high"` únicamente para los modelos del ca
 |---|---|
 | `deepseek/deepseek-v4.1-flash` | `high` |
 | `openai/gpt-6-luna` | `high` (de pago: 0,10 $/M entrada, 0,50 $/M salida) |
+| `google/gemini-4-hydrogen` | `high` (de pago: 1,50 $/M entrada, 7,50 $/M salida; tarea 282) |
+| `google/gemini-4-neon` | `high` (de pago: 3 $/M entrada, 15 $/M salida; tarea 282) |
 | `thinkingmachines/inkling-small:free` | `high` |
 | `dots-studio/dots-3-note-preview:free` | No se envía |
 | `inclusionai/ling-3.0-flash-vl:free` | No se envía |
 | `cohere/north-mini-code:free` | No se envía |
 | `liquid/lfm-2.5-2.6b:free` | No se envía |
 | `openrouter/free` | No se envía: el modelo destino es dinámico |
+
+Gemini 4 Hydrogen y Neon (tarea 282) se usan **a través de OpenRouter**, no por la API directa de Gemini, que sigue con `gemini-3.6-flash` y desactivada salvo `GEMINI_ENABLED=true`. La ficha de OpenRouter de ambos declara `reasoning` y `reasoning_effort`, pero no dice si el razonamiento se puede desactivar (`reasoning: { enabled: false }`, que envían las revisiones de proyecto). Si OpenRouter lo rechazara, la cascada pasaría al siguiente modelo y `cascadeLog` lo registraría. En la cascada van detrás de GPT-6 Luna: un fallo de DeepSeek pasa por Luna, Hydrogen y Neon antes que por los gratuitos.
 
 DeepSeek V4.1 Flash es el modelo por defecto de OpenRouter en el frontend y en el backend. Por tanto, también recibe `reasoning_effort: "high"` cuando OpenRouter se activa como proveedor de fallback tras un error del proveedor primario.
 

@@ -237,6 +237,28 @@ describe('LayoutService', () => {
       expect(service.currentView()).toBe('home');
     });
 
+    it('indica si se abrió con pantalla en la URL', () => {
+      service = TestBed.inject(LayoutService);
+      expect(service.openedFromUrl).toBe(false);
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [LayoutService, { provide: AuthFacade, useValue: authFacadeMock }],
+      });
+      window.history.replaceState(null, '', '/?view=mapa');
+      expect(TestBed.inject(LayoutService).openedFromUrl).toBe(true);
+    });
+
+    it('restaura la pantalla del servidor si el usuario puede verla', () => {
+      service = TestBed.inject(LayoutService);
+      service.switchView('taller', 'p1');
+      service.restoreView('admin');
+      expect(service.currentView()).toBe('taller');
+      service.restoreView('history');
+      expect(service.currentView()).toBe('history');
+      expect(window.location.search).toBe('?view=history');
+      expect(localStorage.getItem('pai_view:u1')).toBe('history');
+    });
+
     it('sale de la administración si el usuario pierde el rol de administrador', () => {
       authFacadeMock.currentUser.set(admin);
       service = TestBed.inject(LayoutService);

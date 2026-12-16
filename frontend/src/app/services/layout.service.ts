@@ -16,6 +16,8 @@ export class LayoutService {
   language = signal<'castellano' | 'catalan'>('castellano');
   /** Proyecto que piden la URL inicial o el historial (atrás/adelante); lo abre `AppFacade`. */
   requestedProject = signal<string | null>(null);
+  /** La aplicación se abrió con una pantalla en la URL (recarga o enlace). */
+  openedFromUrl = false;
   /** Usuario cuya última pantalla se está mostrando y guardando. */
   private viewOwner = userViewKey(this.authService.currentUser());
 
@@ -44,6 +46,7 @@ export class LayoutService {
    */
   private initBrowserHistory(): void {
     const route = parseViewRoute(window.location.search);
+    this.openedFromUrl = !!route;
     if (route && canOpenView(route.view, this.authService.currentUser())) {
       this.applyView(route.view, false);
       this.requestedProject.set(route.project ?? null);
@@ -67,6 +70,11 @@ export class LayoutService {
     }
     this.viewOwner = owner;
     this.resetView(readSavedView(this.authService.currentUser()) ?? 'home');
+  }
+
+  /** Abre la última pantalla guardada en el servidor (otro dispositivo), si el usuario la puede ver. */
+  restoreView(view: AppView): void {
+    if (canOpenView(view, this.authService.currentUser())) this.resetView(view);
   }
 
   /** Muestra la pantalla sin proyecto y sustituye la entrada actual del historial. */

@@ -11,6 +11,8 @@ const UserSchema = new mongoose.Schema({
     welcomeDismissed: { type: Boolean, default: false },
     completedTours: { type: [String], default: [] }
   },
+  /** Última pantalla abierta (ver documentation/ultima_pantalla_usuario.md). */
+  lastView: { type: String },
   /** Invitado desde el panel y aún sin contraseña elegida. */
   invitePending: { type: Boolean, default: false },
   /** Enlace de un solo uso (invitación o recuperación): solo el SHA-256 del token y su caducidad. */

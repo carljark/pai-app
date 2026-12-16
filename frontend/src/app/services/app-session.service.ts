@@ -2,6 +2,7 @@ import { Injectable, effect, inject, untracked } from '@angular/core';
 import { LayoutService } from './layout.service';
 import { TelemetryService } from './telemetry.service';
 import { NivelesService } from './niveles.service';
+import { LastViewSyncService } from './last-view-sync.service';
 import { AuthFacade } from '../features/auth/services/auth.facade';
 import { CurriculumFacade } from '../features/curriculum/services/curriculum.facade';
 import { ProjectsFacade } from '../features/projects/services/projects.facade';
@@ -9,7 +10,7 @@ import { ProjectsFacade } from '../features/projects/services/projects.facade';
 /**
  * Efectos de sesión: al iniciar sesión carga currículo, niveles e historial y arranca la
  * telemetría; recarga las CE de la ESO/PDC al cambiar de nivel, curso o idioma, y registra
- * la pantalla actual. Lo instancia `AppFacade`.
+ * la pantalla actual, que también se sincroniza con el backend. Lo instancia `AppFacade`.
  */
 @Injectable({ providedIn: 'root' })
 export class AppSessionService {
@@ -21,6 +22,7 @@ export class AppSessionService {
   private niveles = inject(NivelesService);
 
   constructor() {
+    inject(LastViewSyncService);
     this.initAuthEffect();
     this.initEsoCurriculumEffect();
     this.initViewEffect();

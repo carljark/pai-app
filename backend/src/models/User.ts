@@ -13,6 +13,9 @@ const UserSchema = new mongoose.Schema({
   },
   /** Última pantalla abierta (ver documentation/ultima_pantalla_usuario.md). */
   lastView: { type: String },
+  /** Navegador desde el que se guardó (id aleatorio del frontend) y cuándo. */
+  lastViewDevice: { type: String },
+  lastViewAt: { type: Date },
   /** Invitado desde el panel y aún sin contraseña elegida. */
   invitePending: { type: Boolean, default: false },
   /** Enlace de un solo uso (invitación o recuperación): solo el SHA-256 del token y su caducidad. */

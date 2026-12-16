@@ -9,6 +9,7 @@ describe('LastViewService', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -21,17 +22,28 @@ describe('LastViewService', () => {
   it('lee la última pantalla y descarta valores que no son pantallas', () => {
     const views: unknown[] = [];
     service.load().subscribe((v) => views.push(v));
-    http.expectOne('/api/users/me/last-view').flush({ view: 'history' });
+    http
+      .expectOne('/api/users/me/last-view')
+      .flush({ view: 'history', device: 'd1', updatedAt: '2026-12-16T10:00:00.000Z' });
     service.load().subscribe((v) => views.push(v));
     http.expectOne('/api/users/me/last-view').flush({ view: 'otra' });
-    expect(views).toEqual(['history', null]);
+    expect(views).toEqual([
+      { view: 'history', device: 'd1', updatedAt: '2026-12-16T10:00:00.000Z' },
+      { view: null, device: null, updatedAt: null },
+    ]);
   });
 
-  it('guarda la pantalla con PUT', () => {
+  it('guarda la pantalla con PUT y el identificador estable del navegador', () => {
     service.save('mapa').subscribe();
-    const req = http.expectOne('/api/users/me/last-view');
-    expect(req.request.method).toBe('PUT');
-    expect(req.request.body).toEqual({ view: 'mapa' });
-    req.flush({ view: 'mapa' });
+    service.save('home').subscribe();
+    const [first, second] = http.match('/api/users/me/last-view');
+    expect(first!.request.method).toBe('PUT');
+    expect(first!.request.body).toEqual({
+      view: 'mapa',
+      device: localStorage.getItem('pai_device'),
+    });
+    expect(second!.request.body.device).toBe(first!.request.body.device);
+    first!.flush({ view: 'mapa' });
+    second!.flush({ view: 'home' });
   });
 });

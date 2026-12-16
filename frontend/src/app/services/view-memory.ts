@@ -35,3 +35,27 @@ export function saveView(user: User | null, view: AppView): void {
   const key = userViewKey(user);
   if (key && !TRANSIENT_VIEWS.includes(view)) localStorage.setItem(key, view);
 }
+
+const DEVICE_KEY = 'pai_device';
+const TAB_MARK_KEY = 'pai_view_at';
+
+/** Identificador aleatorio de este navegador, compartido por sus pestañas. */
+export function deviceId(): string {
+  const saved = localStorage.getItem(DEVICE_KEY);
+  if (saved) return saved;
+  const id = crypto.randomUUID();
+  localStorage.setItem(DEVICE_KEY, id);
+  return id;
+}
+
+/**
+ * Fecha (del servidor) de la última pantalla que conoce esta pestaña. `sessionStorage` sobrevive
+ * a las recargas y a las pestañas que el navegador restaura, pero no se comparte entre pestañas.
+ */
+export function tabViewMark(): string | null {
+  return sessionStorage.getItem(TAB_MARK_KEY);
+}
+
+export function setTabViewMark(updatedAt: string | null): void {
+  if (updatedAt) sessionStorage.setItem(TAB_MARK_KEY, updatedAt);
+}

@@ -17,13 +17,13 @@ describe('GET /api/users/me/last-view', () => {
     const { token } = await createTestUser('teacher', 'nuevo@test.com');
     const res = await request(app).get(URL).set(auth(token));
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ view: null });
+    expect(res.body).toEqual({ view: null, device: null, updatedAt: null });
   });
 
   it('descarta un valor guardado que ya no es una pantalla', async () => {
     const { token, user } = await createTestUser('teacher', 'raro@test.com');
     await User.collection.updateOne({ _id: user._id }, { $set: { lastView: 'antigua' } });
-    expect((await request(app).get(URL).set(auth(token))).body).toEqual({ view: null });
+    expect((await request(app).get(URL).set(auth(token))).body.view).toBeNull();
   });
 
   it('responde 404 si el usuario del token ya no existe', async () => {
@@ -47,11 +47,21 @@ describe('GET /api/users/me/last-view', () => {
 describe('PUT /api/users/me/last-view', () => {
   it('guarda la pantalla y la devuelve en el siguiente acceso', async () => {
     const { token, user } = await createTestUser('pending', 'guardar@test.com');
-    const res = await request(app).put(URL).set(auth(token)).send({ view: 'history' });
+    const res = await request(app).put(URL).set(auth(token)).send({ view: 'history', device: 'movil' });
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ view: 'history' });
+    expect(res.body).toMatchObject({ view: 'history', device: 'movil' });
+    expect(Date.parse(res.body.updatedAt)).toBeGreaterThan(Date.now() - 60_000);
     expect((await User.findById(user._id))?.lastView).toBe('history');
-    expect((await request(app).get(URL).set(auth(token))).body).toEqual({ view: 'history' });
+    expect((await request(app).get(URL).set(auth(token))).body).toEqual(res.body);
+  });
+
+  it('sin un identificador de navegador válido guarda la pantalla sin él', async () => {
+    const { token } = await createTestUser('teacher', 'sindispositivo@test.com');
+    await request(app).put(URL).set(auth(token)).send({ view: 'mapa', device: 'pc' });
+    for (const device of [undefined, '', 'x'.repeat(65), 7]) {
+      const res = await request(app).put(URL).set(auth(token)).send({ view: 'mapa', device });
+      expect(res.body.device).toBeNull();
+    }
   });
 
   it('rechaza pantallas desconocidas o de un solo uso', async () => {

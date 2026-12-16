@@ -80,7 +80,27 @@ Para **revocar** el acceso del workflow, se borra la línea `github-actions-pai-
 - **A mano:** `gh workflow run deploy.yml -f ref=<commit>`, con un commit anterior de `main`. Reconstruye en GHCR si hace falta (con caché) y lo despliega con el mismo procedimiento, incluida la copia de seguridad.
 
 ## Copia de seguridad en local
-`./scripts/backup-prod-db.sh` ejecuta en el EC2 la copia de `scripts/remote-backup.sh` (la local, enviada por SSH) y la descarga a `backups/`, que está ignorada por git.
+`./scripts/backup-prod-db.sh` ejecuta en el EC2 la copia de `scripts/remote-backup.sh` (la local, enviada por SSH) y la descarga a `backups/`, que está ignorada por git. En `backups/` conserva las últimas 30 copias (`PAI_BACKUP_KEEP_LOCAL`).
+
+Así hay una copia **fuera del EC2**: si se pierde la instancia, se pierden también las copias de `~/backups/pai`.
+
+### Copia diaria automática
+
+`./scripts/instalar-copia-diaria.sh` instala un temporizador de systemd del usuario (`plappin-copia-diaria.timer`) en el equipo de desarrollo, que ejecuta `backup-prod-db.sh` cada día a las 14:00.
+
+- **Equipo apagado:** con `Persistent=true`, la copia se hace al encenderlo.
+- **Sin sesión iniciada:** el temporizador funciona igual si el usuario tiene *linger* activado (`loginctl enable-linger`).
+- **Sin preguntas:** el script usa `BatchMode=yes`. Si la clave SSH no está o el host no responde, la copia falla y queda registrado, en vez de quedarse esperando.
+- **Retención:** cada copia diaria también cuenta en la rotación de 10 copias del EC2. En días sin despliegues, eso hace que las copias del EC2 abarquen más días.
+
+Comandos útiles:
+
+| Para | Comando |
+|---|---|
+| Ver la próxima ejecución | `systemctl --user list-timers plappin-copia-diaria.timer` |
+| Ver el registro | `journalctl --user -u plappin-copia-diaria` |
+| Hacer una copia ahora | `systemctl --user start plappin-copia-diaria.service` |
+| Desinstalar | `./scripts/instalar-copia-diaria.sh --quitar` |
 
 ## Vía de emergencia: `scripts/deploy-prod.sh`
 Solo se usa si GitHub Actions o GHCR no están disponibles, o si el usuario lo pide. Despliega la rama actual desde la máquina local:

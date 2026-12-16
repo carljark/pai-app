@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -32,6 +33,7 @@ describe('AuthFormComponent', () => {
     // La URL de jsdom persiste entre tests: sin enlace de acceso salvo que el test lo ponga
     window.history.replaceState(null, '', '/');
     authFacadeMock = {
+      currentUser: signal(null),
       login: vi.fn(() => of({})),
       register: vi.fn(() => of({})),
       consumeSessionEnd: vi.fn(() => null),

@@ -1,7 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LayoutService } from './layout.service';
 import { AuthFacade } from '../features/auth/services/auth.facade';
+
+const teacher = { _id: 'u1', name: 'Ana', email: 'a@x', role: 'teacher' };
+const admin = { _id: 'u2', name: 'Admin', email: 'b@x', role: 'admin' };
 
 describe('LayoutService', () => {
   let service: LayoutService;
@@ -14,6 +18,7 @@ describe('LayoutService', () => {
     window.history.replaceState(null, '', '/');
 
     authFacadeMock = {
+      currentUser: signal<any>(teacher),
       logout: vi.fn(),
     };
 
@@ -32,7 +37,7 @@ describe('LayoutService', () => {
   });
 
   it('should load saved view and language from localStorage', () => {
-    localStorage.setItem('pai_view', 'generator');
+    localStorage.setItem('pai_view:u1', 'generator');
     localStorage.setItem('pai_lang', 'catalan');
     service = TestBed.inject(LayoutService);
     expect(service.currentView()).toBe('generator');
@@ -41,7 +46,7 @@ describe('LayoutService', () => {
   });
 
   it('no recuerda el consentimiento OAuth como última vista, pero lo abre desde la URL con su petición', () => {
-    localStorage.setItem('pai_view', 'oauth-consent');
+    localStorage.setItem('pai_view:u1', 'oauth-consent');
     service = TestBed.inject(LayoutService);
     expect(service.currentView()).toBe('home');
 
@@ -56,7 +61,7 @@ describe('LayoutService', () => {
   });
 
   it('should uncollapse sidebar when saved view is home', () => {
-    localStorage.setItem('pai_view', 'home');
+    localStorage.setItem('pai_view:u1', 'home');
     service = TestBed.inject(LayoutService);
     expect(service.currentView()).toBe('home');
     expect(service.isSidebarCollapsed()).toBe(false);
@@ -84,7 +89,7 @@ describe('LayoutService', () => {
     expect(service.isSidebarCollapsed()).toBe(true);
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
 
-    expect(localStorage.getItem('pai_view')).toBe('taller');
+    expect(localStorage.getItem('pai_view:u1')).toBe('taller');
 
     service.switchView('personal');
     TestBed.flushEffects();
@@ -106,7 +111,7 @@ describe('LayoutService', () => {
     beforeEach(() => vi.spyOn(window, 'scrollTo').mockImplementation(() => {}));
 
     it('refleja la vista guardada en la URL al arrancar sin añadir entradas', () => {
-      localStorage.setItem('pai_view', 'history');
+      localStorage.setItem('pai_view:u1', 'history');
       const length = window.history.length;
       service = TestBed.inject(LayoutService);
       expect(window.location.search).toBe('?view=history');
@@ -114,7 +119,7 @@ describe('LayoutService', () => {
     });
 
     it('la URL manda sobre la vista guardada y pide el proyecto del taller', () => {
-      localStorage.setItem('pai_view', 'home');
+      localStorage.setItem('pai_view:u1', 'home');
       window.history.replaceState(null, '', '/?view=taller&project=p1');
       service = TestBed.inject(LayoutService);
       expect(service.currentView()).toBe('taller');
@@ -166,6 +171,85 @@ describe('LayoutService', () => {
       window.history.replaceState(null, '', '/');
       window.dispatchEvent(new PopStateEvent('popstate'));
       expect(service.currentView()).toBe('home');
+    });
+  });
+
+  describe('última pantalla de cada usuario', () => {
+    beforeEach(() => vi.spyOn(window, 'scrollTo').mockImplementation(() => {}));
+
+    it('adopta la clave antigua para el usuario con sesión abierta y la borra', () => {
+      localStorage.setItem('pai_view', 'history');
+      service = TestBed.inject(LayoutService);
+      expect(service.currentView()).toBe('history');
+      expect(localStorage.getItem('pai_view')).toBeNull();
+      expect(localStorage.getItem('pai_view:u1')).toBe('history');
+    });
+
+    it('sin sesión no recuerda la pantalla y descarta la clave antigua', () => {
+      authFacadeMock.currentUser.set(null);
+      localStorage.setItem('pai_view', 'admin');
+      service = TestBed.inject(LayoutService);
+      service.switchView('mapa');
+      expect(service.currentView()).toBe('mapa');
+      TestBed.flushEffects();
+      expect(localStorage.length).toBe(1); // solo el idioma
+    });
+
+    it('al cerrar sesión vuelve al inicio y el siguiente usuario abre su propia pantalla', () => {
+      authFacadeMock.currentUser.set(admin);
+      service = TestBed.inject(LayoutService);
+      service.switchView('taller', 'p1');
+      service.switchView('admin');
+      TestBed.flushEffects();
+
+      authFacadeMock.currentUser.set(null);
+      TestBed.flushEffects();
+      expect(service.currentView()).toBe('home');
+      expect(window.location.search).toBe('?view=home');
+
+      localStorage.setItem('pai_view:u1', 'generator');
+      authFacadeMock.currentUser.set(teacher);
+      TestBed.flushEffects();
+      expect(service.currentView()).toBe('generator');
+      expect(service.requestedProject()).toBeNull();
+      expect(window.location.search).toBe('?view=generator');
+      expect(localStorage.getItem('pai_view:u2')).toBe('admin');
+    });
+
+    it('un usuario sin pantalla guardada empieza en el inicio', () => {
+      authFacadeMock.currentUser.set(null);
+      service = TestBed.inject(LayoutService);
+      service.switchView('history');
+      authFacadeMock.currentUser.set(teacher);
+      TestBed.flushEffects();
+      expect(service.currentView()).toBe('home');
+    });
+
+    it('no abre la administración a quien no es administrador', () => {
+      localStorage.setItem('pai_view:u1', 'admin');
+      window.history.replaceState(null, '', '/?view=admin');
+      service = TestBed.inject(LayoutService);
+      expect(service.currentView()).toBe('home');
+      expect(window.location.search).toBe('?view=home');
+
+      window.history.replaceState(null, '', '/?view=admin');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      expect(service.currentView()).toBe('home');
+    });
+
+    it('sale de la administración si el usuario pierde el rol de administrador', () => {
+      authFacadeMock.currentUser.set(admin);
+      service = TestBed.inject(LayoutService);
+      service.switchView('admin');
+      TestBed.flushEffects();
+      authFacadeMock.currentUser.set({ ...admin, role: 'teacher' });
+      TestBed.flushEffects();
+      expect(service.currentView()).toBe('home');
+
+      service.switchView('history');
+      authFacadeMock.currentUser.set({ ...admin, name: 'Otro nombre' });
+      TestBed.flushEffects();
+      expect(service.currentView()).toBe('history');
     });
   });
 

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -36,7 +37,10 @@ describe('SetPasswordComponent', () => {
 
   beforeEach(async () => {
     window.history.replaceState(null, '', '/?restablecer=tok');
-    authFacadeMock = { completeAccess: vi.fn(() => of({})) };
+    authFacadeMock = {
+      currentUser: signal(null),
+      completeAccess: vi.fn(() => of({})),
+    };
     await TestBed.configureTestingModule({
       imports: [SetPasswordComponent],
       providers: [{ provide: AuthFacade, useValue: authFacadeMock }],

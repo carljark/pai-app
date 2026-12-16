@@ -36,7 +36,7 @@ export interface ViewRoute {
   request?: string;
 }
 
-const isAppView = (value: string | null): value is AppView => APP_VIEWS.includes(value as AppView);
+export const isAppView = (value: string | null): value is AppView => APP_VIEWS.includes(value as AppView);
 
 /**
  * Lee la pantalla de la URL (`?view=taller&project=<id>`, `?view=oauth-consent&request=<id>`).

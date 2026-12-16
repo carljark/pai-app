@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -25,7 +26,10 @@ describe('ForgotPasswordComponent', () => {
   };
 
   beforeEach(async () => {
-    authFacadeMock = { forgotPassword: vi.fn(() => of({})) };
+    authFacadeMock = {
+      currentUser: signal(null),
+      forgotPassword: vi.fn(() => of({})),
+    };
     await TestBed.configureTestingModule({
       imports: [ForgotPasswordComponent],
       providers: [{ provide: AuthFacade, useValue: authFacadeMock }],

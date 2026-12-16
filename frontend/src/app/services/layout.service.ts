@@ -1,7 +1,8 @@
-import { Injectable, signal, effect, inject } from '@angular/core';
+import { Injectable, signal, effect, inject, untracked } from '@angular/core';
 import { AuthFacade } from '../features/auth/services/auth.facade';
 import { keepAccessLink } from '../features/auth/services/access-link';
-import { AppView, TRANSIENT_VIEWS, buildViewUrl, parseViewRoute } from './view-route';
+import { AppView, buildViewUrl, parseViewRoute } from './view-route';
+import { canOpenView, readSavedView, saveView, userViewKey } from './view-memory';
 
 export type { AppView } from './view-route';
 
@@ -15,23 +16,23 @@ export class LayoutService {
   language = signal<'castellano' | 'catalan'>('castellano');
   /** Proyecto que piden la URL inicial o el historial (atrás/adelante); lo abre `AppFacade`. */
   requestedProject = signal<string | null>(null);
+  /** Usuario cuya última pantalla se está mostrando y guardando. */
+  private viewOwner = userViewKey(this.authService.currentUser());
 
   constructor() {
-    // Se confía en el valor persistido por el propio servicio
-    const savedView = localStorage.getItem('pai_view') as AppView | null;
-    if (savedView && !TRANSIENT_VIEWS.includes(savedView)) {
-      this.currentView.set(savedView);
-      this.isSidebarCollapsed.set(savedView !== 'home');
-    }
+    // Cada usuario recupera su propia última pantalla, no la del anterior en el navegador
+    const savedView = readSavedView(this.authService.currentUser());
+    if (savedView) this.applyView(savedView, false);
 
     const savedLang = localStorage.getItem('pai_lang');
     if (savedLang === 'catalan' || savedLang === 'castellano') {
       this.language.set(savedLang);
     }
 
+    effect(() => localStorage.setItem('pai_lang', this.language()));
     effect(() => {
-      localStorage.setItem('pai_view', this.currentView());
-      localStorage.setItem('pai_lang', this.language());
+      const user = this.authService.currentUser();
+      untracked(() => this.onUserChange(userViewKey(user)));
     });
 
     this.initBrowserHistory();
@@ -43,20 +44,44 @@ export class LayoutService {
    */
   private initBrowserHistory(): void {
     const route = parseViewRoute(window.location.search);
-    if (route) {
+    if (route && canOpenView(route.view, this.authService.currentUser())) {
       this.applyView(route.view, false);
       this.requestedProject.set(route.project ?? null);
     }
-    const current = route ?? { view: this.currentView() };
+    const current =
+      route && route.view === this.currentView() ? route : { view: this.currentView() };
     // El enlace de invitación o de recuperación se conserva hasta que lo use el formulario de acceso
     const url = keepAccessLink(buildViewUrl(current, window.location.pathname));
     window.history.replaceState(null, '', url);
     window.addEventListener('popstate', () => this.onPopState());
   }
 
+  /**
+   * Al cerrar sesión se vuelve al inicio y al iniciarla se abre la última pantalla de ese
+   * usuario. Si solo cambian sus permisos, se sale de la pantalla que ya no puede ver.
+   */
+  private onUserChange(owner: string | null): void {
+    if (owner === this.viewOwner) {
+      if (!canOpenView(this.currentView(), this.authService.currentUser())) this.resetView('home');
+      return;
+    }
+    this.viewOwner = owner;
+    this.resetView(readSavedView(this.authService.currentUser()) ?? 'home');
+  }
+
+  /** Muestra la pantalla sin proyecto y sustituye la entrada actual del historial. */
+  private resetView(view: AppView): void {
+    this.applyView(view, false);
+    this.requestedProject.set(null);
+    window.history.replaceState(null, '', buildViewUrl({ view }, window.location.pathname));
+  }
+
   /** Atrás/adelante: se muestra la pantalla de esa entrada sin añadir otra al historial. */
   private onPopState(): void {
-    const route = parseViewRoute(window.location.search) ?? { view: 'home' };
+    const parsed = parseViewRoute(window.location.search);
+    // El historial puede conservar pantallas de un usuario anterior (p. ej. la administración)
+    const allowed = parsed && canOpenView(parsed.view, this.authService.currentUser());
+    const route = allowed ? parsed : { view: 'home' as const };
     this.applyView(route.view);
     this.requestedProject.set(route.project ?? null);
   }
@@ -77,6 +102,7 @@ export class LayoutService {
   private applyView(view: AppView, scroll = true): void {
     this.currentView.set(view);
     this.isSidebarCollapsed.set(view !== 'home');
+    saveView(this.authService.currentUser(), view);
     if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

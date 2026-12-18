@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
+import mongoose from 'mongoose';
 import { app } from '../server';
 import { connectDB, closeDB, clearDB } from './testSetup';
 import { createTestUser } from './testUtils';
@@ -17,7 +18,7 @@ describe('GET /api/users/me/last-view', () => {
     const { token } = await createTestUser('teacher', 'nuevo@test.com');
     const res = await request(app).get(URL).set(auth(token));
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ view: null, device: null, updatedAt: null });
+    expect(res.body).toEqual({ view: null, device: null, project: null, updatedAt: null });
   });
 
   it('descarta un valor guardado que ya no es una pantalla', async () => {
@@ -62,6 +63,23 @@ describe('PUT /api/users/me/last-view', () => {
       const res = await request(app).put(URL).set(auth(token)).send({ view: 'mapa', device });
       expect(res.body.device).toBeNull();
     }
+  });
+
+  it('guarda el proyecto abierto solo en el taller y si es un identificador válido', async () => {
+    const { token } = await createTestUser('teacher', 'proyecto@test.com');
+    const id = new mongoose.Types.ObjectId().toString();
+    const put = (body: object) => request(app).put(URL).set(auth(token)).send(body);
+    expect((await put({ view: 'taller', project: id })).body.project).toBe(id);
+    expect((await request(app).get(URL).set(auth(token))).body).toMatchObject({ view: 'taller', project: id });
+    expect((await put({ view: 'taller', project: 'no-es-un-id' })).body.project).toBeNull();
+    expect((await put({ view: 'history', project: id })).body.project).toBeNull();
+  });
+
+  it('no devuelve un proyecto guardado fuera del taller', async () => {
+    const { token, user } = await createTestUser('teacher', 'fuera@test.com');
+    const id = new mongoose.Types.ObjectId().toString();
+    await User.collection.updateOne({ _id: user._id }, { $set: { lastView: 'mapa', lastViewProject: id } });
+    expect((await request(app).get(URL).set(auth(token))).body.project).toBeNull();
   });
 
   it('rechaza pantallas desconocidas o de un solo uso', async () => {

@@ -14,6 +14,14 @@ type SyncMode = 'login' | 'resume';
 
 const EPOCH = new Date(0).toISOString();
 
+/** Pantalla y proyecto del taller: lo que se guarda y se compara con el servidor. */
+interface Place {
+  view: AppView;
+  project: string | null;
+}
+
+const samePlace = (a: Place, b: Place) => a.view === b.view && a.project === b.project;
+
 /**
  * Sincroniza la última pantalla con el backend para seguir al usuario entre dispositivos y
  * guarda cada cambio de pantalla. Mientras espera la primera respuesta no guarda nada, para no
@@ -36,8 +44,8 @@ export class LastViewSyncService {
       untracked(() => this.onUserChange(owner));
     });
     effect(() => {
-      const view = this.layout.currentView();
-      untracked(() => this.ready && this.save(view));
+      const place = this.place();
+      untracked(() => this.ready && this.save(place));
     });
     document.addEventListener('visibilitychange', () => this.onVisible());
   }
@@ -57,28 +65,33 @@ export class LastViewSyncService {
     if (document.visibilityState === 'visible' && this.owner && this.ready) this.fetch('resume');
   }
 
+  private place(): Place {
+    return { view: this.layout.currentView(), project: this.layout.currentProject() };
+  }
+
   private fetch(mode: SyncMode): void {
     const session = this.session;
-    const before = this.layout.currentView();
+    const before = this.place();
     const done = (remote: RemoteLastView | null) => {
       if (this.session !== session) return;
       const wasReady = this.ready;
       this.ready = true;
-      const current = this.layout.currentView();
+      const current = this.place();
       // El usuario se movió mientras llegaba la respuesta: manda su pantalla
-      if (current !== before) {
+      if (!samePlace(current, before)) {
         if (!wasReady) this.save(current);
       } else if (remote) this.apply(mode, remote, current);
     };
     this.api.load().subscribe({ next: done, error: () => done(null) });
   }
 
-  private apply(mode: SyncMode, remote: RemoteLastView, current: AppView): void {
+  private apply(mode: SyncMode, remote: RemoteLastView, current: Place): void {
     const mark = tabViewMark();
     setTabViewMark(remote.updatedAt ?? EPOCH);
-    if (!remote.view || remote.view === current) return;
-    if (mode === 'login' || this.isNewerElsewhere(remote, mark))
-      this.layout.restoreView(remote.view);
+    if (!remote.view || samePlace({ view: remote.view, project: remote.project }, current)) return;
+    if (mode === 'login' || this.isNewerElsewhere(remote, mark)) {
+      this.layout.restoreView(remote.view, remote.project);
+    }
   }
 
   /**
@@ -94,9 +107,9 @@ export class LastViewSyncService {
     );
   }
 
-  private save(view: AppView): void {
+  private save({ view, project }: Place): void {
     if (!this.owner || TRANSIENT_VIEWS.includes(view)) return;
-    this.api.save(view).subscribe({
+    this.api.save(view, project).subscribe({
       next: (saved) => setTabViewMark(saved.updatedAt),
       error: () => undefined,
     });

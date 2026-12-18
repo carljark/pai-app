@@ -66,6 +66,7 @@ describe('AppFacade', () => {
     layoutServiceMock = {
       language: signal('castellano'),
       currentView: signal('home'),
+      currentProject: signal<string | null>(null),
       switchView: vi.fn(),
       requestedProject: signal<string | null>(null),
     };

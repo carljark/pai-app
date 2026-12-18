@@ -15,11 +15,7 @@ const remote = (
   view: string | null,
   device: string | null = 'movil',
   updatedAt: string | null = T2,
-) => ({
-  view,
-  device,
-  updatedAt,
-});
+) => ({ view, device, project: null as string | null, updatedAt });
 
 describe('LastViewSyncService', () => {
   let layout: any;
@@ -47,7 +43,12 @@ describe('LastViewSyncService', () => {
     sessionStorage.clear();
     localStorage.setItem('pai_device', 'pc');
     response = new Subject();
-    layout = { currentView: signal('home'), openedFromUrl: false, restoreView: vi.fn() };
+    layout = {
+      currentView: signal('home'),
+      openedFromUrl: false,
+      restoreView: vi.fn(),
+      currentProject: signal<string | null>(null),
+    };
     auth = { currentUser: signal<any>(null) };
     api = {
       load: vi.fn(() => response),
@@ -70,11 +71,11 @@ describe('LastViewSyncService', () => {
     auth.currentUser.set(teacher);
     TestBed.flushEffects();
     response.next(remote('history', 'pc'));
-    expect(layout.restoreView).toHaveBeenCalledWith('history');
+    expect(layout.restoreView).toHaveBeenCalledWith('history', null);
     expect(sessionStorage.getItem('pai_view_at')).toBe(T2);
 
     goTo('generator');
-    expect(api.save).toHaveBeenCalledWith('generator');
+    expect(api.save).toHaveBeenCalledWith('generator', null);
     expect(sessionStorage.getItem('pai_view_at')).toBe(T1);
   });
 
@@ -84,7 +85,7 @@ describe('LastViewSyncService', () => {
     expect(api.save).not.toHaveBeenCalled();
     response.next(remote('history'));
     expect(layout.restoreView).not.toHaveBeenCalled();
-    expect(api.save).toHaveBeenCalledWith('taller');
+    expect(api.save).toHaveBeenCalledWith('taller', null);
   });
 
   it('si el servidor no tiene pantalla, o es la actual, no cambia nada', () => {
@@ -102,7 +103,7 @@ describe('LastViewSyncService', () => {
       sessionStorage.setItem('pai_view_at', T1);
       start(teacher, true);
       response.next(remote('mapa', 'movil', T2));
-      expect(layout.restoreView).toHaveBeenCalledWith('mapa');
+      expect(layout.restoreView).toHaveBeenCalledWith('mapa', null);
     });
 
     it('mantiene la pantalla si el cambio es antiguo o de este mismo navegador', () => {
@@ -130,7 +131,7 @@ describe('LastViewSyncService', () => {
     becomeVisible();
     expect(api.load).toHaveBeenCalledTimes(2);
     response.next(remote('personal', 'movil', T2));
-    expect(layout.restoreView).toHaveBeenCalledWith('personal');
+    expect(layout.restoreView).toHaveBeenCalledWith('personal', null);
   });
 
   it('si falla la lectura empieza a guardar igualmente; los fallos al guardar se ignoran', () => {
@@ -138,7 +139,7 @@ describe('LastViewSyncService', () => {
     api.save.mockReturnValue(throwError(() => new Error('red')));
     start(teacher);
     goTo('feedback');
-    expect(api.save).toHaveBeenCalledWith('feedback');
+    expect(api.save).toHaveBeenCalledWith('feedback', null);
   });
 
   it('ignora respuestas de sesiones anteriores y no guarda sin sesión ni pantallas de un solo uso', () => {
@@ -157,6 +158,46 @@ describe('LastViewSyncService', () => {
     response.next(remote(null));
     goTo('oauth-consent');
     expect(api.save).not.toHaveBeenCalled();
+  });
+
+  describe('proyecto del taller', () => {
+    const goToProject = (project: string | null) => {
+      layout.currentView.set('taller');
+      layout.currentProject.set(project);
+      TestBed.flushEffects();
+    };
+
+    it('guarda el proyecto abierto y cada cambio de proyecto', () => {
+      start(teacher);
+      response.next(remote(null));
+      goToProject('p1');
+      goToProject('p2');
+      expect(api.save).toHaveBeenCalledWith('taller', 'p1');
+      expect(api.save).toHaveBeenLastCalledWith('taller', 'p2');
+    });
+
+    it('abre el proyecto guardado aunque ya esté en el taller con otro', () => {
+      goToProject('p1');
+      start(teacher);
+      response.next({ ...remote('taller', 'pc'), project: 'p2' });
+      expect(layout.restoreView).toHaveBeenCalledWith('taller', 'p2');
+    });
+
+    it('no hace nada si ya está en el mismo proyecto', () => {
+      goToProject('p1');
+      start(teacher);
+      response.next({ ...remote('taller', 'pc'), project: 'p1' });
+      expect(layout.restoreView).not.toHaveBeenCalled();
+    });
+
+    it('cambiar de proyecto mientras llega la respuesta cuenta como moverse', () => {
+      goToProject('p1');
+      start(teacher);
+      goToProject('p3');
+      response.next({ ...remote('taller', 'pc'), project: 'p2' });
+      expect(layout.restoreView).not.toHaveBeenCalled();
+      expect(api.save).toHaveBeenCalledWith('taller', 'p3');
+    });
   });
 
   it('un cambio de permisos del mismo usuario no vuelve a preguntar', () => {

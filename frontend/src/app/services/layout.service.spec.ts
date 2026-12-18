@@ -259,6 +259,34 @@ describe('LayoutService', () => {
       expect(localStorage.getItem('pai_view:u1')).toBe('history');
     });
 
+    it('refleja el proyecto del taller de la URL, la navegación y el historial', () => {
+      window.history.replaceState(null, '', '/?view=taller&project=p1');
+      service = TestBed.inject(LayoutService);
+      expect(service.currentProject()).toBe('p1');
+
+      service.switchView('taller', 'p2');
+      expect(service.currentProject()).toBe('p2');
+      service.switchView('history');
+      expect(service.currentProject()).toBeNull();
+
+      window.history.replaceState(null, '', '/?view=taller&project=p3');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      expect(service.currentProject()).toBe('p3');
+    });
+
+    it('restaura el taller con su proyecto y descarta el proyecto en otras pantallas', () => {
+      service = TestBed.inject(LayoutService);
+      service.restoreView('taller', 'p9');
+      expect(service.currentProject()).toBe('p9');
+      expect(service.requestedProject()).toBe('p9');
+      expect(window.location.search).toBe('?view=taller&project=p9');
+
+      service.restoreView('mapa', 'p9');
+      expect(service.currentProject()).toBeNull();
+      expect(service.requestedProject()).toBeNull();
+      expect(window.location.search).toBe('?view=mapa');
+    });
+
     it('sale de la administración si el usuario pierde el rol de administrador', () => {
       authFacadeMock.currentUser.set(admin);
       service = TestBed.inject(LayoutService);

@@ -8,18 +8,22 @@ import { deviceId } from './view-memory';
 export interface RemoteLastView {
   view: AppView | null;
   device: string | null;
+  /** Proyecto abierto, solo si la pantalla es el taller. */
+  project: string | null;
   updatedAt: string | null;
 }
 
 interface LastViewResponse {
   view: string | null;
   device?: string | null;
+  project?: string | null;
   updatedAt?: string | null;
 }
 
 const toRemote = (res: LastViewResponse): RemoteLastView => ({
   view: isAppView(res.view) ? res.view : null,
   device: res.device ?? null,
+  project: res.project ?? null,
   updatedAt: res.updatedAt ?? null,
 });
 
@@ -33,9 +37,9 @@ export class LastViewService {
     return this.http.get<LastViewResponse>(this.apiUrl).pipe(map(toRemote));
   }
 
-  save(view: AppView): Observable<RemoteLastView> {
+  save(view: AppView, project: string | null = null): Observable<RemoteLastView> {
     return this.http
-      .put<LastViewResponse>(this.apiUrl, { view, device: deviceId() })
+      .put<LastViewResponse>(this.apiUrl, { view, project, device: deviceId() })
       .pipe(map(toRemote));
   }
 }
